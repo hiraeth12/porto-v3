@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { memo, useEffect, useId, useState } from "react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 
@@ -13,7 +13,94 @@ const RIGHT_WING_PATH =
   "M790.8 59.4 C790.224 63.963 786.886 67.689 785.326 72 L784.2 72.074 L784.126 73.2 L782.982 73.272 C782.06 76.743 779.156 79.371 778.201 82.795 L777.005 82.8 C775.611 87.706 771.489 92.024 768.81 96.256 C765.168 102.01 761.872 108.033 758.17 113.775 C757.139 115.374 755.532 116.67 754.564 118.285 C752.778 121.265 751.628 124.385 749.895 127.37 C748.818 129.226 747.177 130.848 745.957 132.624 C738.702 135.605 729.257 134.1 721.466 134.1 L679.913 134.1 L526.905 134.1 L474.702 134.1 C472.115 134.1 456.965 133.569 455.784 134.408 C453.86 135.776 459.542 144.424 460.834 146.145 C464.757 151.372 467.827 157.199 471.131 162.816 C472.867 165.766 475.051 168.397 476.823 171.308 C478.529 174.111 480.183 178.223 482.598 180.46 C483.411 181.214 484.863 181.446 485.936 181.489 C500.086 182.056 514.374 181.5 528.537 181.5 L614.041 181.5 L679.595 181.5 C691.831 181.5 704.23 182.069 716.436 181.197 C715.644 185.099 713.211 187.631 711.33 190.942 C710.192 192.946 709.618 195.293 708.339 197.223 C706.706 199.687 704.644 201.654 703.774 204.6 L702.594 204.626 C701.681 208.097 698.666 210.857 696.8 213.87 C690.868 223.448 685.245 233.222 679.347 242.754 C677.921 245.059 673.118 254.341 671.281 255.212 C667.517 256.999 635.627 255.9 629.078 255.9 C612.279 255.9 595.474 256.027 578.676 255.898 C576.873 255.885 575.114 255.333 573.318 255.327 C571.572 255.322 569.859 255.871 568.11 255.896 C553.6 256.11 538.888 256.405 524.4 255.6 C525.067 260.865 530.396 268.111 533.208 272.683 C534.724 275.146 535.667 277.947 537.142 280.434 C538.987 283.544 541.306 286.339 543.142 289.434 C544.011 290.899 544.385 292.56 545.22 293.979 C546.425 296.026 550.312 299.23 549.641 301.8 L550.81 301.84 C552.128 306.838 555.476 310.525 557.936 314.901 C563.403 324.628 568.482 334.755 574.416 344.151 C577.747 349.428 581.448 354.614 584.63 360.067 C585.961 362.347 586.796 364.986 588.069 367.302 C589.944 370.716 592.323 373.767 593.007 377.73 C593.92 383.017 585.998 393.557 582.933 397.872 C580.925 400.698 579.436 403.784 577.513 406.667 C573.942 412.021 569.824 417.402 566.772 423.107 C562.466 431.157 557.278 442.022 550.8 448.5 C549 448.5 548.208 448.178 546.573 447.493 L546.017 445.268 L544.87 445.2 C543.688 441.879 537.315 433.045 538.193 430.215 L537.016 430.2 C536.103 427.141 533.747 424.635 532.25 421.869 C529.256 416.332 526.599 410.6 523.464 405.132 C519.147 397.605 514.177 390.483 510.248 382.697 C509.328 380.874 508.138 379.421 507.594 377.4 L506.399 377.394 C505.402 373.408 503.157 370.849 501.126 367.406 C498.872 363.584 496.89 359.621 494.604 355.824 C490.959 349.769 483.855 340.782 482.351 334.188 C478.346 333.038 478.172 326.554 475.835 323.772 C472.151 319.39 470.1 313.92 467.369 308.96 C465.587 305.724 463.298 302.737 461.475 299.518 C458.354 294.006 455.603 288.205 452.622 282.697 C448.129 274.392 443.011 266.377 438.152 258.251 C436.668 255.769 435.722 253.021 434.25 250.553 C432.853 248.211 431.071 246.162 429.714 243.784 C426.5 238.15 423.825 232.021 420.405 226.477 C418.011 222.598 415.277 218.978 412.955 215.054 C412.011 213.458 411.827 211.529 410.936 209.907 C408.557 205.572 405.375 201.569 402.929 197.256 C402.152 195.885 401.849 194.241 401.124 192.843 C399.384 189.487 396.627 185.122 394.509 181.928 C387.936 172.02 382.15 161.632 376.284 151.334 C375.012 149.1 374.355 146.529 373.038 144.335 C369.802 138.948 361.567 127.571 360.603 121.817 L359.417 121.8 L359.4 120.036 C356.077 118.587 351.172 108.282 349.382 104.766 C344.605 95.388 338.915 86.114 333.421 77.104 C329.97 71.445 325.17 66.246 324.602 59.428 C329.972 60.183 335.657 59.7 341.076 59.7 L371.828 59.7 L471.883 59.7 L701.695 59.7 C731.406 59.7 761.089 59.109 790.8 59.4 Z";
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+const EASE_DRAW = [0.45, 0, 0.2, 1] as const;
 const EASE_SHEEN = [0.42, 0, 0.58, 1] as const;
+
+const IDLE_START_DELAY = 1.95;
+
+const BRAND_HIDDEN = { opacity: 0, scale: 0.96 };
+const BRAND_VISIBLE_MOTION = {
+  opacity: 1,
+  scale: 1,
+  transition: { duration: 0.55, ease: EASE_OUT_EXPO },
+};
+const BRAND_VISIBLE_REDUCED = {
+  opacity: 1,
+  scale: 1,
+  transition: { duration: 0.2 },
+};
+
+const PATH_ZERO = { pathLength: 0, fillOpacity: 0, strokeOpacity: 0 };
+const PATH_REDUCED = { pathLength: 1, fillOpacity: 1, strokeOpacity: 0 };
+const PATH_ACTIVE = {
+  pathLength: 1,
+  fillOpacity: 1,
+  strokeOpacity: [0, 0.92, 0.92, 0],
+};
+
+const ZERO_TRANSITION = { duration: 0 };
+const REDUCED_TRANSITION = { duration: 0.2 };
+
+const LEFT_WING_TRANSITION = {
+  pathLength: { delay: 0.08, duration: 1.22, ease: EASE_DRAW },
+  strokeOpacity: {
+    delay: 0.08,
+    duration: 1.66,
+    times: [0, 0.08, 0.76, 1],
+    ease: "easeInOut" as const,
+  },
+  fillOpacity: { delay: 1.08, duration: 0.52, ease: EASE_OUT_EXPO },
+};
+
+const RIGHT_WING_TRANSITION = {
+  pathLength: { delay: 0.26, duration: 1.16, ease: EASE_DRAW },
+  strokeOpacity: {
+    delay: 0.26,
+    duration: 1.62,
+    times: [0, 0.08, 0.76, 1],
+    ease: "easeInOut" as const,
+  },
+  fillOpacity: { delay: 1.22, duration: 0.52, ease: EASE_OUT_EXPO },
+};
+
+const BREATHE_STATIC = { scale: 1 };
+const BREATHE_ACTIVE = { scale: [1, 1.022, 1] };
+const BREATHE_TRANSITION = {
+  delay: IDLE_START_DELAY,
+  duration: 3.2,
+  repeat: Infinity,
+  ease: "easeInOut" as const,
+};
+
+const PULSE_STATIC = { opacity: 1 };
+const LEFT_PULSE_ACTIVE = { opacity: [1, 0.74, 1, 1] };
+const LEFT_PULSE_TRANSITION = {
+  delay: IDLE_START_DELAY,
+  duration: 3.2,
+  times: [0, 0.35, 0.7, 1],
+  repeat: Infinity,
+  ease: "easeInOut" as const,
+};
+
+const RIGHT_PULSE_ACTIVE = { opacity: [1, 1, 0.74, 1] };
+const RIGHT_PULSE_TRANSITION = {
+  delay: IDLE_START_DELAY,
+  duration: 3.2,
+  times: [0, 0.3, 0.65, 1],
+  repeat: Infinity,
+  ease: "easeInOut" as const,
+};
+
+const SHEEN_STATIC = { x: -560, opacity: 0 };
+const SHEEN_ACTIVE = { x: [-560, 1080], opacity: [0, 1, 1, 0] };
+const SHEEN_TRANSITION = {
+  delay: IDLE_START_DELAY,
+  duration: 2.2,
+  times: [0, 0.15, 0.85, 1],
+  repeat: Infinity,
+  repeatDelay: 1.0,
+  ease: EASE_SHEEN,
+};
 
 interface LoadingScreenProps {
   minDuration?: number;
@@ -68,22 +155,30 @@ function lockPageScroll(): () => void {
   };
 }
 
-function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
+const BrandLogoMotion = memo(function BrandLogoMotion({
+  reduceMotion,
+  introStarted,
+}: {
+  reduceMotion: boolean;
+  introStarted: boolean;
+}) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const clipId = `brand-clip-${rawId}`;
   const sheenId = `brand-sheen-${rawId}`;
 
+  const runLoop = introStarted && !reduceMotion;
+
   return (
     <m.div
       className="loading-screen-brand"
-      initial={{ opacity: 1, scale: 0.96 }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        transition: reduceMotion
-          ? { duration: 0.15 }
-          : { duration: 0.85, ease: EASE_OUT_EXPO },
-      }}
+      initial={BRAND_HIDDEN}
+      animate={
+        !introStarted
+          ? BRAND_HIDDEN
+          : reduceMotion
+            ? BRAND_VISIBLE_REDUCED
+            : BRAND_VISIBLE_MOTION
+      }
       exit={{
         opacity: 0,
         scale: reduceMotion ? 1 : 0.88,
@@ -94,17 +189,8 @@ function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
     >
       <m.div
         style={{ width: "100%", height: "100%" }}
-        animate={reduceMotion ? { scale: 1 } : { scale: [1, 1.022, 1] }}
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : {
-                delay: 1.45,
-                duration: 3.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }
-        }
+        animate={runLoop ? BREATHE_ACTIVE : BREATHE_STATIC}
+        transition={runLoop ? BREATHE_TRANSITION : ZERO_TRANSITION}
       >
         <svg
           className="loading-screen-svg"
@@ -128,18 +214,8 @@ function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
           </defs>
 
           <m.g
-            animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 0.74, 1, 1] }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : {
-                    delay: 1.45,
-                    duration: 3.2,
-                    times: [0, 0.35, 0.7, 1],
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-            }
+            animate={runLoop ? LEFT_PULSE_ACTIVE : PULSE_STATIC}
+            transition={runLoop ? LEFT_PULSE_TRANSITION : ZERO_TRANSITION}
           >
             <m.path
               d={LEFT_WING_PATH}
@@ -148,33 +224,27 @@ function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
               strokeWidth={4}
               strokeLinecap="round"
               strokeLinejoin="round"
-              initial={{ pathLength: 0.08, fillOpacity: 0.08, strokeOpacity: 0.9 }}
-              animate={{ pathLength: 1, fillOpacity: 1, strokeOpacity: 0 }}
+              initial={PATH_ZERO}
+              animate={
+                !introStarted
+                  ? PATH_ZERO
+                  : reduceMotion
+                    ? PATH_REDUCED
+                    : PATH_ACTIVE
+              }
               transition={
-                reduceMotion
-                  ? { duration: 0.15 }
-                  : {
-                      pathLength: { delay: 0.04, duration: 1.0, ease: EASE_OUT_EXPO },
-                      fillOpacity: { delay: 0.64, duration: 0.52, ease: EASE_OUT_EXPO },
-                      strokeOpacity: { delay: 0.9, duration: 0.42, ease: "easeOut" },
-                    }
+                !introStarted
+                  ? ZERO_TRANSITION
+                  : reduceMotion
+                    ? REDUCED_TRANSITION
+                    : LEFT_WING_TRANSITION
               }
             />
           </m.g>
 
           <m.g
-            animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 1, 0.74, 1] }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : {
-                    delay: 1.45,
-                    duration: 3.2,
-                    times: [0, 0.3, 0.65, 1],
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-            }
+            animate={runLoop ? RIGHT_PULSE_ACTIVE : PULSE_STATIC}
+            transition={runLoop ? RIGHT_PULSE_TRANSITION : ZERO_TRANSITION}
           >
             <m.path
               d={RIGHT_WING_PATH}
@@ -183,40 +253,29 @@ function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
               strokeWidth={4}
               strokeLinecap="round"
               strokeLinejoin="round"
-              initial={{ pathLength: 0.08, fillOpacity: 0.08, strokeOpacity: 0.9 }}
-              animate={{ pathLength: 1, fillOpacity: 1, strokeOpacity: 0 }}
+              initial={PATH_ZERO}
+              animate={
+                !introStarted
+                  ? PATH_ZERO
+                  : reduceMotion
+                    ? PATH_REDUCED
+                    : PATH_ACTIVE
+              }
               transition={
-                reduceMotion
-                  ? { duration: 0.15 }
-                  : {
-                      pathLength: { delay: 0.2, duration: 0.9, ease: EASE_OUT_EXPO },
-                      fillOpacity: { delay: 0.8, duration: 0.52, ease: EASE_OUT_EXPO },
-                      strokeOpacity: { delay: 1.02, duration: 0.42, ease: "easeOut" },
-                    }
+                !introStarted
+                  ? ZERO_TRANSITION
+                  : reduceMotion
+                    ? REDUCED_TRANSITION
+                    : RIGHT_WING_TRANSITION
               }
             />
           </m.g>
 
           <g clipPath={`url(#${clipId})`}>
             <m.g
-              initial={{ x: -560, opacity: 0 }}
-              animate={
-                reduceMotion
-                  ? { x: -560, opacity: 0 }
-                  : { x: [-560, 1080], opacity: [0, 1, 1, 0] }
-              }
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : {
-                      delay: 1.45,
-                      duration: 2.2,
-                      times: [0, 0.15, 0.85, 1],
-                      repeat: Infinity,
-                      repeatDelay: 1.0,
-                      ease: EASE_SHEEN,
-                    }
-              }
+              initial={SHEEN_STATIC}
+              animate={runLoop ? SHEEN_ACTIVE : SHEEN_STATIC}
+              transition={runLoop ? SHEEN_TRANSITION : ZERO_TRANSITION}
             >
               <rect
                 x={0}
@@ -232,12 +291,14 @@ function BrandLogoMotion({ reduceMotion }: { reduceMotion: boolean }) {
       </m.div>
     </m.div>
   );
-}
+});
 
 function LoadingOverlay({
   prefersReducedMotion,
+  introStarted,
 }: {
   prefersReducedMotion: boolean | null;
+  introStarted: boolean;
 }) {
   // Mounted for the full initial load AND AnimatePresence exit animation,
   // so scroll remains locked until the exit transition unmounts this overlay.
@@ -264,7 +325,10 @@ function LoadingOverlay({
       aria-live="polite"
       aria-label="Loading site"
     >
-      <BrandLogoMotion reduceMotion={reduceMotion} />
+      <BrandLogoMotion
+        reduceMotion={reduceMotion}
+        introStarted={introStarted}
+      />
     </m.div>
   );
 }
@@ -275,17 +339,40 @@ export default function LoadingScreen({
   ready = true,
   hold = false,
 }: LoadingScreenProps) {
+  const [introStarted, setIntroStarted] = useState(false);
   const [assetsReady, setAssetsReady] = useState(false);
   const [minElapsed, setMinElapsed] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
-  const isLoading = hold || !(ready && assetsReady && minElapsed);
+  const isLoading = hold || !(ready && introStarted && assetsReady && minElapsed);
 
-  // Minimum display time
+  // Wait until post-hydration paint settles before triggering frame 0 of the SVG trace
   useEffect(() => {
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (!cancelled) {
+          setIntroStarted(true);
+        }
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, []);
+
+  // Anchor minimum display duration to actual animation start so cold loads never clip the intro
+  useEffect(() => {
+    if (!introStarted) return;
     const id = window.setTimeout(() => setMinElapsed(true), minDuration);
     return () => window.clearTimeout(id);
-  }, [minDuration]);
+  }, [introStarted, minDuration]);
 
   // Wait for window load, fonts, and non-lazy images
   useEffect(() => {
@@ -327,6 +414,7 @@ export default function LoadingScreen({
         <LoadingOverlay
           key="loading-screen"
           prefersReducedMotion={prefersReducedMotion}
+          introStarted={introStarted}
         />
       ) : null}
     </AnimatePresence>

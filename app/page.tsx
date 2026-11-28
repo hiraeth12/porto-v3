@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
+import { domMax } from "@/lib/motion-features";
 import Footer1 from "@/components/ui/footer-section-1";
 import PortfolioFolders from "@/components/portfolio-folders";
 import SculptureHero from "@/components/ui/liquid-sculpture-hero";
@@ -100,9 +101,6 @@ const sectionRevealTransition = {
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
-const loadDomMax = () =>
-  import("@/lib/motion-features").then((mod) => mod.domMax);
-
 export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -112,7 +110,7 @@ export default function Home() {
 
   return (
     <>
-      <LazyMotion features={loadDomMax} strict>
+      <LazyMotion features={domMax} strict>
         <MotionConfig reducedMotion="user">
         <LenisProvider>
         <LoadingScreen />
