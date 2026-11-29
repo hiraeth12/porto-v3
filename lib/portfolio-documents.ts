@@ -2,7 +2,7 @@ import type {
   ArtPreset,
   FolderArt,
   FolderFile,
-} from "@/components/ui/glass-folder-cards";
+} from "@/components/folders/glass-folder-cards";
 import {
   fileNameFromSrc,
   resolveExplorerItemKind,

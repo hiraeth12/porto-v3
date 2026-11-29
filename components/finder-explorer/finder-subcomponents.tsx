@@ -14,7 +14,7 @@ import {
   type ExplorerFilterSlug,
   type PortfolioFolderConfig,
 } from "@/lib/portfolio-documents";
-import { preloadPdfViewerChunk } from "@/components/ui/document-viewer/preload-pdf-viewer";
+import { preloadPdfViewerChunk } from "@/components/document-viewer/preload-pdf-viewer";
 import {
   KIND_FILTER_OPTIONS,
   SORT_COLUMNS,

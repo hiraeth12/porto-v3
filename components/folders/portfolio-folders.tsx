@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
 import * as m from "motion/react-m";
-import FolderCardSwap from "@/components/ui/folder-card-swap";
+import FolderCardSwap from "./folder-card-swap";
 import GlassFolder, {
   type FolderMenuItem,
   type GlassFolderProps,
-} from "@/components/ui/glass-folder-cards";
+} from "./glass-folder-cards";
 import {
   resolveExplorerItemKind,
   type ViewerDocument,
@@ -22,7 +22,7 @@ import {
 } from "@/lib/portfolio-documents";
 
 const DocumentViewer = dynamic(
-  () => import("@/components/ui/document-viewer/document-viewer"),
+  () => import("@/components/document-viewer/document-viewer"),
   { ssr: false },
 );
 
@@ -42,7 +42,6 @@ export default function PortfolioFolders() {
       const kind = resolveExplorerItemKind(file.href, file.kind);
       if (!kind || !file.href) return;
 
-      // Preserve browser-native new-tab gestures (Ctrl/Cmd/Shift/Middle click)
       if (
         event.metaKey ||
         event.ctrlKey ||
@@ -55,7 +54,6 @@ export default function PortfolioFolders() {
 
       event.preventDefault();
 
-      // Dedicated Project Showcase route navigation
       if (kind === "project") {
         router.push(file.href);
         return;
@@ -125,8 +123,29 @@ export default function PortfolioFolders() {
     [router],
   );
 
+  // Stable per-folder open handlers so React.memo(GlassFolder) skips back-of-stack re-renders
+  const openHandlers = useMemo<
+    Record<FolderCategorySlug, (nextOpen: boolean) => void>
+  >(
+    () => ({
+      profile: (nextOpen) =>
+        setOpenFolderId((prev) =>
+          nextOpen ? "profile" : prev === "profile" ? null : prev,
+        ),
+      "case-studies": (nextOpen) =>
+        setOpenFolderId((prev) =>
+          nextOpen ? "case-studies" : prev === "case-studies" ? null : prev,
+        ),
+      archive: (nextOpen) =>
+        setOpenFolderId((prev) =>
+          nextOpen ? "archive" : prev === "archive" ? null : prev,
+        ),
+    }),
+    [],
+  );
+
   const handleStackChange = useCallback(() => {
-    setOpenFolderId(null);
+    setOpenFolderId((prev) => (prev === null ? prev : null));
   }, []);
 
   const handleEnterFront = useCallback(
@@ -166,18 +185,16 @@ export default function PortfolioFolders() {
         seed={folder.seed}
         tone={folder.tone}
         files={folder.files}
-        open={isFront ? openFolderId === folder.id : false}
-        onOpenChange={(nextOpen) => {
-          if (!isFront) return;
-          setOpenFolderId(nextOpen ? folder.id : null);
-        }}
+        open={isFront && openFolderId === folder.id}
+        onOpenChange={openHandlers[folder.id]}
         onFileSelect={handleFileSelect}
         action="more"
         menu={folderMenus[folder.id]}
         appearDelay={folder.appearDelay}
+        isInteractive={isFront}
       />
     ),
-    [folderMenus, handleFileSelect, openFolderId],
+    [folderMenus, handleFileSelect, openFolderId, openHandlers],
   );
 
   return (

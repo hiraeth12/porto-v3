@@ -1,4 +1,4 @@
-import type { ArtPreset, FolderFile } from "@/components/ui/glass-folder-cards";
+import type { ArtPreset, FolderFile } from "@/components/folders/glass-folder-cards";
 
 export type ProjectFeature = {
   title: string;

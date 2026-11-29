@@ -1,72 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
 import { domMax } from "@/lib/motion-features";
-import Footer1 from "@/components/ui/footer-section-1";
-import PortfolioFolders from "@/components/portfolio-folders";
-import SculptureHero from "@/components/ui/liquid-sculpture-hero";
-import Timeline from "@/components/ui/timeline";
-import OrbitImages from "@/components/ui/orbit-images";
-import LoadingScreen from "@/components/ui/loading-screen";
-import LenisProvider from "@/components/ui/lenis-provider";
-import SignatureHero from "@/components/ui/signature-hero";
-import FlexCarousel, { type FlexCarouselItem } from "@/components/ui/flex-carousel";
-import TextBlockAnimation from "@/components/ui/text-block-animation";
-import MaskedHeading from "@/components/ui/masked-heading";
-import AboutMeSection from "@/components/about-me-section";
-
-const carouselItems: FlexCarouselItem[] = [
-  {
-    src: "/flex-carousel/carousel-1.webp",
-    alt: "Me with My Lab Friends",
-    title: "Quick Picture after Lab Meeting",
-    subtitle: "SEA Laboratory ",
-  },
-  {
-    src: "/flex-carousel/carousel-2.webp",
-    alt: "Exit I-Smile Lab",
-    title: "Memories of I-Smile Lab",
-    subtitle: "I-Smile Laboratory",
-  },
-  {
-    src: "/flex-carousel/carousel-3.webp",
-    alt: "Study Group Event Introduction to AI",
-    title: "Study Group Event: Introduction to AI",
-    subtitle: "First time as Event Coordinator",
-  },
-  {
-    src: "/flex-carousel/carousel-4.webp",
-    alt: "Study Group : Fundamentals of Python",
-    title: "Study Group : Fundamentals of Python",
-    subtitle: "First time as Logistics Coordinator",
-  },
-  {
-    src: "/flex-carousel/carousel-5.webp",
-    alt: "Began my Journey at Telkom University",
-    title: "First Day at Telkom University",
-    subtitle: "Memories - 1",
-  },
-  {
-    src: "/flex-carousel/carousel-6.webp",
-    alt: "Last Photoshoot with Classmates",
-    title: "Last Photoshoot with Classmates",
-    subtitle: "Memories - 2",
-  },
-  {
-    src: "/flex-carousel/carousel-7.webp",
-    alt: "Exit SEA Laboratory",
-    title: "Leaving SEA Laboratory",
-    subtitle: "SEA Laboratory",
-  },
-  {
-    src: "/flex-carousel/carousel-8.webp",
-    alt: "Machine Learning Intern at BRIN",
-    title: "Machine Learning Intern",
-    subtitle: "First Time Internship",
-  },
-];
+import Footer1 from "@/components/footer/footer-section-1";
+import PortfolioFolders from "@/components/folders/portfolio-folders";
+import FolderSectionImage from "@/components/folders/folder-section-image";
+import { useFolderSectionOverlap } from "@/components/folders/folder-section-overlap";
+import SculptureHero from "@/components/hero/liquid-sculpture-hero";
+import Timeline from "@/components/timeline/timeline";
+import OrbitImages from "@/components/tech-stack/orbit-images";
+import LoadingScreen from "@/components/loading/loading-screen";
+import LenisProvider from "@/components/providers/lenis-provider";
+import SignatureHero from "@/components/hero/signature-hero";
+import FlexCarousel from "@/components/carousel/flex-carousel";
+import TextBlockAnimation from "@/components/typography/text-block-animation";
+import AboutMeSection from "@/components/about/about-me-section";
+import { carouselItems } from "@/lib/carousel-data";
+import ScrollReveal from "@/components/typography/scroll-reveal";
 
 const carouselSectionVariants = {
   hidden: { opacity: 1 },
@@ -103,6 +55,10 @@ const sectionRevealTransition = {
 
 export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const carouselSectionRef = useRef<HTMLElement>(null);
+  const folderSectionRef = useRef<HTMLElement>(null);
+
+  useFolderSectionOverlap(carouselSectionRef, folderSectionRef);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -152,36 +108,29 @@ export default function Home() {
             backdropLayer={<SignatureHero />}
           />
 
-          <MaskedHeading
-            text="When you're going to change the world. don't ask for permission."
-            mediaType="image"
-            src="/poster-2.webp"
-            poster="/poster-2.webp"
-            fillScale={1.25}
-            parallax={26}
-            reveal="scale"
-            trigger="view"
-            spotlight={false}
-            spotlightRadius={180}
-            outline={false}
-            duration={1.1}
+          <ScrollReveal
+            highlightColor=""
+            mode="scrub"
+            splitBy="words"
+            effect="fade"
             stagger={0.09}
-            drift={18}
-            hoverZoom={0}
-            align="center"
-            brightness={1}
-            saturation={1}
-            grayscale={false}
-            outlineWidth={1}
-            weight={700}
-            tracking={-0.03}
-            lineHeight={1.06}
-            textScale={0.1}
-          />
+            duration={0.8}
+            smoothing={0}
+            baseOpacity={0.1}
+            baseRotation={3}
+            baseOffset={0}
+            enableBlur
+            blurStrength={4}
+          >
+            When does a man die? When he is hit by a bullet? No! When he suffers a disease?
+            No! When he ate a soup made out of a poisonous mushroom?
+            No! A man dies when he is forgotten!
+          </ScrollReveal>
 
           <AboutMeSection theme={theme} />
 
           <m.section
+            ref={carouselSectionRef}
             className="carousel-section"
             id="studies"
             aria-label="Trackside studies"
@@ -225,17 +174,19 @@ export default function Home() {
             </m.div>
           </m.section>
 
-          <m.section
+          <section
+            ref={folderSectionRef}
             className="folder-section"
             id="work"
-            initial="hidden"
-            animate="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.18 }}
-            variants={sectionReveal}
-            transition={sectionRevealTransition}
           >
+            <FolderSectionImage
+              src="/op81.webp"
+              alt="Portfolio section banner"
+              objectPosition="center center"
+            />
+
             <span id="folders" aria-hidden="true" />
+
             <div className="folder-section-grid">
               <div className="section-intro">
                 <div className="section-heading">
@@ -255,7 +206,7 @@ export default function Home() {
               </div>
               <PortfolioFolders />
             </div>
-          </m.section>
+          </section>
 
           <section className="experience-section" id="experience">
             <Timeline

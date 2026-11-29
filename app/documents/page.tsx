@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import FinderExplorer from "@/components/ui/finder-explorer/finder-explorer";
+import FinderExplorer from "@/components/finder-explorer/finder-explorer";
 
 export const metadata: Metadata = {
   title: "Documents — Sahrul Portfolio",

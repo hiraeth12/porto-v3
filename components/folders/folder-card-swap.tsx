@@ -62,7 +62,6 @@ interface FolderSlotProps<T extends FolderCardSwapItem> {
   item: T;
   index: number;
   stackPosition: number;
-  reduceMotion: boolean;
   renderFolder: FolderCardSwapProps<T>["renderFolder"];
   registerSlot: (index: number, node: HTMLDivElement | null) => void;
   registerShell: (index: number, node: HTMLDivElement | null) => void;
@@ -74,7 +73,6 @@ function FolderSlot<T extends FolderCardSwapItem>({
   item,
   index,
   stackPosition,
-  reduceMotion,
   renderFolder,
   registerSlot,
   registerShell,
@@ -92,17 +90,7 @@ function FolderSlot<T extends FolderCardSwapItem>({
       role="group"
       aria-label={item.label}
     >
-      <m.div
-        className="fcs-slot-entrance"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{
-          duration: reduceMotion ? 0.15 : 0.55,
-          delay: reduceMotion ? 0 : index * 0.1,
-          ease: EASE_OUT,
-        }}
-      >
+      <div className="fcs-slot-entrance">
         <div
           ref={(node) => registerShell(index, node)}
           className="fcs-folder-shell"
@@ -128,7 +116,7 @@ function FolderSlot<T extends FolderCardSwapItem>({
           className="fcs-shade"
           aria-hidden="true"
         />
-      </m.div>
+      </div>
     </div>
   );
 }
@@ -189,6 +177,11 @@ function useFolderDeck<T extends FolderCardSwapItem>({
   const onChangeRef = React.useRef(onChange);
   const itemsRef = React.useRef(items);
 
+  React.useEffect(() => {
+    onChangeRef.current = onChange;
+    itemsRef.current = items;
+  }, [onChange, items]);
+
   const count = items.length;
   const [orderState, setOrderState] = React.useState<number[]>(() =>
     items.map((_, index) => index),
@@ -231,9 +224,17 @@ function useFolderDeck<T extends FolderCardSwapItem>({
     bounds,
   });
 
+  // Update open-folder autoplay lock without forcing layout or rewriting card poses
+  React.useEffect(() => {
+    settingsRef.current.activeFolderOpen = activeFolderOpen;
+    settingsRef.current.autoplay = autoplay;
+    settingsRef.current.delay = delay;
+    settingsRef.current.pauseOnHover = pauseOnHover;
+    apiRef.current?.syncSchedule();
+  }, [activeFolderOpen, autoplay, delay, pauseOnHover]);
+
+  // Only refresh deck layout/poses when actual card geometry or physics props change
   React.useLayoutEffect(() => {
-    onChangeRef.current = onChange;
-    itemsRef.current = items;
     settingsRef.current = {
       width: cardWidth,
       height: cardHeight,
@@ -242,20 +243,35 @@ function useFolderDeck<T extends FolderCardSwapItem>({
       dz: Math.max(0, depth),
       skew: skewAmount,
       visible,
-      delay,
-      autoplay,
-      pauseOnHover,
+      delay: settingsRef.current.delay,
+      autoplay: settingsRef.current.autoplay,
+      pauseOnHover: settingsRef.current.pauseOnHover,
       draggable,
       speed: clamp(speed, 0.1, 4),
       bounce: clamp(bounce, 0, 1),
       parallax: clamp(parallax, 0, 1),
       hoverSpread: Math.max(0, hoverSpread),
       dim: clamp(dim, 0, 1),
-      activeFolderOpen,
+      activeFolderOpen: settingsRef.current.activeFolderOpen,
       bounds,
     };
     apiRef.current?.refresh();
-  });
+  }, [
+    cardWidth,
+    cardHeight,
+    cardDistance,
+    verticalDistance,
+    depth,
+    skewAmount,
+    visible,
+    draggable,
+    speed,
+    bounce,
+    parallax,
+    hoverSpread,
+    dim,
+    bounds,
+  ]);
 
   // Keep non-front folder DOM subtrees inert so keyboard Tab and screen readers
   // only enter the active front folder's internal sheets and menu.
@@ -364,7 +380,6 @@ function FolderCardSwapInner<T extends FolderCardSwapItem>(
   const count = items.length;
   const cardWidth = Math.max(200, Number(width) || 340);
   const cardHeight = Math.max(200, Number(height) || 326);
-  // All 3 portfolio folders stay visible in the stack (up to 4 max if extended).
   const visible = clamp(Math.round(visibleCards), 1, Math.max(1, count));
 
   const {
@@ -406,7 +421,6 @@ function FolderCardSwapInner<T extends FolderCardSwapItem>(
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      // Allow internal menu arrow navigation when a folder's "more" menu has focus
       if ((event.target as Element | null)?.closest?.(".gf-menu")) return;
       event.preventDefault();
       apiRef.current?.next();
@@ -422,15 +436,19 @@ function FolderCardSwapInner<T extends FolderCardSwapItem>(
     }
   };
 
-  const rootStyle = {
-    "--fcs-w": `${cardWidth}px`,
-    "--fcs-h": `${cardHeight}px`,
-    "--fcs-ox": `${bounds.originX}px`,
-    "--fcs-oy": `${bounds.originY}px`,
-    "--fcs-stage-w": `${bounds.width}px`,
-    "--fcs-stage-h": `${bounds.height}px`,
-    "--fcs-ratio": `${bounds.width} / ${bounds.height}`,
-  } as React.CSSProperties;
+  const rootStyle = React.useMemo(
+    () =>
+      ({
+        "--fcs-w": `${cardWidth}px`,
+        "--fcs-h": `${cardHeight}px`,
+        "--fcs-ox": `${bounds.originX}px`,
+        "--fcs-oy": `${bounds.originY}px`,
+        "--fcs-stage-w": `${bounds.width}px`,
+        "--fcs-stage-h": `${bounds.height}px`,
+        "--fcs-ratio": `${bounds.width} / ${bounds.height}`,
+      }) as React.CSSProperties,
+    [cardWidth, cardHeight, bounds],
+  );
 
   return (
     <m.div
@@ -470,7 +488,6 @@ function FolderCardSwapInner<T extends FolderCardSwapItem>(
               item={item}
               index={index}
               stackPosition={Math.max(0, orderState.indexOf(index))}
-              reduceMotion={reduceMotion}
               renderFolder={renderFolder}
               registerSlot={registerSlot}
               registerShell={registerShell}
@@ -480,71 +497,6 @@ function FolderCardSwapInner<T extends FolderCardSwapItem>(
           ))}
         </div>
       </div>
-
-      {/* <div className="fcs-controls" role="group" aria-label="Folder stack controls">
-        <button
-          type="button"
-          className="fcs-nav-btn"
-          aria-label="Previous folder"
-          onClick={() => apiRef.current?.prev()}
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-
-        <div className="fcs-pills" role="tablist" aria-label="Select active folder">
-          {items.map((item, idx) => {
-            const active = idx === frontIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`Show ${item.label} folder`}
-                className={`fcs-pill${active ? " fcs-pill--active" : ""}`}
-                onClick={() => {
-                  if (!active) apiRef.current?.goToIndex(idx);
-                }}
-              >
-                <span className="fcs-pill-label">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          className="fcs-nav-btn"
-          aria-label="Next folder"
-          onClick={() => apiRef.current?.next()}
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-      </div> */}
     </m.div>
   );
 }

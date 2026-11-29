@@ -1,4 +1,4 @@
-export { default as Timeline, type TimelineProps } from "@/components/ui/timeline";
+export { default as Timeline, type TimelineProps } from "./timeline";
 
 export type TimelineEntry = {
   period: string;

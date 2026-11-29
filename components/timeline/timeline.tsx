@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type CSSProperties } from "react";
-import TextBlockAnimation from "@/components/ui/text-block-animation";
+import TextBlockAnimation from "@/components/typography/text-block-animation";
 import {
   bottomJourneyData,
   topJourneyData,

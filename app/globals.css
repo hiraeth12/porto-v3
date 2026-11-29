@@ -319,7 +319,7 @@ a {
 }
 
 .folder-section {
-  padding-inline: var(--section-padding-inline);
+  padding-inline: 0;
 }
 
 .experience-section {
@@ -345,6 +345,7 @@ a {
 
 .carousel-section {
   position: relative;
+  z-index: 1;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -355,6 +356,7 @@ a {
   overflow-x: clip;
   scroll-margin-top: 24px;
   min-height: 100svh;
+  transition: background-color 360ms ease, color 360ms ease;
 }
 
 .carousel-section-header-wrap {
@@ -403,15 +405,81 @@ a {
 }
 
 .folder-section {
-  min-height: 100svh;
+  --folder-hero-height: clamp(500px, 78svh, 860px);
+  position: relative;
+  z-index: 2;
+  width: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  padding: 0;
+  scroll-margin-top: 0;
+  background: var(--portfolio-paper);
+  transition: background-color 360ms ease, color 360ms ease;
+}
+
+.folder-section-image {
+  position: relative;
+  width: 100%;
+  height: var(--folder-hero-height);
+  overflow: hidden;
+  background: var(--secondary);
+}
+
+.folder-section-image-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.folder-section-image-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.folder-section-image-placeholder {
+  position: relative;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding-block: clamp(88px, 11vh, 124px) clamp(56px, 8vh, 96px);
-  padding-inline: var(--section-padding-inline);
-  scroll-margin-top: 16px;
-  background: transparent;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(
+      120% 90% at 50% 18%,
+      color-mix(in srgb, var(--portfolio-surface) 38%, transparent) 0%,
+      transparent 68%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--portfolio-ink) 9%, var(--portfolio-paper)) 0%,
+      color-mix(in srgb, var(--portfolio-ink) 15%, var(--portfolio-paper)) 100%
+    );
+  transition: background 360ms ease;
+}
+
+:root[data-theme="dark"] .folder-section-image-placeholder {
+  background:
+    radial-gradient(
+      120% 90% at 50% 18%,
+      color-mix(in srgb, var(--portfolio-ink) 7%, transparent) 0%,
+      transparent 68%
+    ),
+    linear-gradient(180deg, #18181a 0%, #131315 100%);
+}
+
+.folder-section-image-label {
+  padding: 8px 16px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--portfolio-muted);
+  user-select: none;
 }
 
 .folder-section-grid {
@@ -423,8 +491,14 @@ a {
   column-gap: clamp(40px, 6vw, 96px);
   row-gap: 32px;
   align-items: center;
-  width: 100%;
-  max-width: var(--portfolio-content-width);
+  align-content: center;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding-block: clamp(88px, 11vh, 124px) clamp(56px, 8vh, 96px);
+  width: min(
+    calc(100% - 2 * var(--portfolio-section-gutter)),
+    var(--portfolio-content-width)
+  );
   margin-inline: auto;
 }
 
@@ -1047,11 +1121,14 @@ a {
 }
 
 .experience-section {
+  position: relative;
+  z-index: 2;
   min-height: 100svh;
   box-sizing: border-box;
   padding-block: 0;
-  background: transparent;
+  background: var(--portfolio-paper);
   color: var(--portfolio-ink);
+  transition: background-color 360ms ease, color 360ms ease;
 }
 
 .experience-section > #journey {
@@ -1427,6 +1504,10 @@ footer,
     font-size: clamp(3.4rem, 17vw, 6rem);
   }
 
+  .folder-section {
+    --folder-hero-height: clamp(300px, 50svh, 440px);
+  }
+
   .folder-section-grid {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -1434,6 +1515,8 @@ footer,
       "stage"
       "actions";
     row-gap: 24px;
+    min-height: auto;
+    padding-block: clamp(56px, 8vh, 84px) clamp(48px, 7vh, 76px);
   }
 
   .section-intro {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore, type CSSProperties } from "react";
-import ProfileCard from "@/components/ui/profile-card";
-import ScrollExpand from "@/components/ui/scroll-expand";
+import ProfileCard from "./profile-card";
+import ScrollExpand from "./scroll-expand";
 
 export interface AboutMeSectionProps {
   /** Active portfolio theme used to style the ProfileCard frame and controls. */
@@ -149,7 +149,7 @@ export default function AboutMeSection({ theme, onContactClick }: AboutMeSection
       data-reduced-motion={prefersReducedMotion ? "true" : "false"}
     >
       <ScrollExpand
-        src="/reel-poster.jpg"
+        src="/reel-poster.webp"
         mediaType="image"
         alt="McLaren Formula 1 car in the pit lane under night floodlights"
         title="About Me"

@@ -12,7 +12,7 @@ import {
 import { LazyMotion, domAnimation } from "motion/react";
 import * as m from "motion/react-m";
 import type { ViewerDocument } from "@/lib/document-kind";
-import { preloadPdfViewerChunk } from "@/components/ui/document-viewer/preload-pdf-viewer";
+import { preloadPdfViewerChunk } from "@/components/document-viewer/preload-pdf-viewer";
 import { useDocumentTheme } from "@/hooks/use-document-theme";
 import {
   ALL_EXPLORER_FILES,
@@ -38,7 +38,7 @@ import {
 import "./finder-explorer.css";
 
 const DocumentViewer = dynamic(
-  () => import("@/components/ui/document-viewer/document-viewer"),
+  () => import("@/components/document-viewer/document-viewer"),
   { ssr: false },
 );
 

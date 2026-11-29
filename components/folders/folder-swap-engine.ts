@@ -52,6 +52,17 @@ export interface Settings {
   bounds: Bounds;
 }
 
+interface CardDomCache {
+  transform: string;
+  transition: string;
+  zIndex: string;
+  opacity: string;
+  visibility: string;
+  shadeOpacity: string;
+  cursor: string;
+  isFront: boolean | null;
+}
+
 interface DeckCard extends Pose {
   el: HTMLDivElement | null;
   shade: HTMLSpanElement | null;
@@ -66,6 +77,7 @@ interface DeckCard extends Pose {
   top: number;
   under: boolean;
   v: Pose;
+  cache: CardDomCache;
 }
 
 interface DragState {
@@ -85,18 +97,14 @@ interface EngineState {
   queue: number[];
   layers: number;
   scale: number;
+  lastBoundsWidth: number;
+  lastStageOrigin: string;
   hovered: boolean;
   overCard: boolean;
   inView: boolean;
   drag: DragState | null;
   spread: number;
   spreadV: number;
-  px: number;
-  py: number;
-  pvx: number;
-  pvy: number;
-  tx: number;
-  ty: number;
   dragged: boolean;
   suppressClickUntil: number;
   autoplay: boolean;
@@ -114,6 +122,7 @@ export interface SwapApi {
   prev: () => void;
   goToIndex: (cardIndex: number) => void;
   refresh: () => void;
+  syncSchedule: () => void;
 }
 
 interface MutableBox<T> {
@@ -149,11 +158,6 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/**
- * Uses `fanSlot(index, count)` from `glass-folder-art.ts` (-1 ... +1) to compute
- * normalized stack slot depth [0 ... visible - 1], keeping depth and offset math
- * consistent with GlassFolder's internal fan layout.
- */
 function resolveFanSlotDepth(position: number, visible: number): number {
   if (visible <= 1) return 0;
   const clamped = clamp(position, 0, visible - 1);
@@ -257,6 +261,19 @@ function isInteractiveFolderTarget(target: Element | null): boolean {
   );
 }
 
+function emptyDomCache(): CardDomCache {
+  return {
+    transform: "",
+    transition: "__init__",
+    zIndex: "",
+    opacity: "__init__",
+    visibility: "__init__",
+    shadeOpacity: "",
+    cursor: "__init__",
+    isFront: null,
+  };
+}
+
 export function createFolderSwapEngine({
   root,
   stage,
@@ -267,9 +284,11 @@ export function createFolderSwapEngine({
   reduceMotionPreferred,
   onOrderChange,
 }: FolderSwapEngineOptions): FolderSwapEngine {
-  const checkReduced = () =>
-    reduceMotionPreferred ||
-    (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  const reducedMq =
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+  const checkReduced = () => reduceMotionPreferred || Boolean(reducedMq?.matches);
 
   const s0 = settingsRef.current;
   const deck = Array.from(
@@ -293,6 +312,7 @@ export function createFolderSwapEngine({
       r: 0,
       p: index,
       v: { x: 0, y: 0, z: 0, r: 0, p: 0 },
+      cache: emptyDomCache(),
     }),
   );
 
@@ -303,19 +323,15 @@ export function createFolderSwapEngine({
     timer: 0,
     queue: [],
     layers: 0,
-    scale: 1,
+    scale: -1,
+    lastBoundsWidth: -1,
+    lastStageOrigin: "",
     hovered: false,
     overCard: false,
     inView: true,
     drag: null,
     spread: 0,
     spreadV: 0,
-    px: 0,
-    py: 0,
-    pvx: 0,
-    pvy: 0,
-    tx: 0,
-    ty: 0,
     dragged: false,
     suppressClickUntil: 0,
     autoplay: s0.autoplay,
@@ -371,28 +387,62 @@ export function createFolderSwapEngine({
   };
 
   const write = (card: DeckCard, s: Settings, reduce: boolean) => {
-    const { el, shade } = card;
+    const { el, shade, cache } = card;
     if (!el) return;
+
     const depthRatio = clamp(card.p / Math.max(1, s.visible - 1), 0, 1);
     const cardSkew = reduce ? 0 : s.skew;
     const perspScale = PERSPECTIVE / Math.max(180, PERSPECTIVE - card.z);
+
+    let nextTransform: string;
+    let nextTransition: string;
     if (reduce) {
       const target = slot(card.pos, s);
       const targetScale = PERSPECTIVE / Math.max(180, PERSPECTIVE - target.z);
-      el.style.transform = `translate3d(${target.x.toFixed(1)}px, ${target.y.toFixed(1)}px, 0px) scale(${targetScale.toFixed(4)})`;
-      el.style.transition = "opacity 160ms ease, transform 160ms ease";
+      nextTransform = `translate3d(${target.x.toFixed(1)}px, ${target.y.toFixed(1)}px, 0px) scale(${targetScale.toFixed(4)})`;
+      nextTransition = "opacity 160ms ease, transform 160ms ease";
     } else {
-      el.style.transform = `translate3d(${card.x.toFixed(2)}px, ${card.y.toFixed(2)}px, 0px) scale(${perspScale.toFixed(4)}) rotate(${card.r.toFixed(3)}deg) skewY(${cardSkew.toFixed(3)}deg)`;
-      el.style.transition = "";
+      nextTransform = `translate3d(${card.x.toFixed(2)}px, ${card.y.toFixed(2)}px, 0px) scale(${perspScale.toFixed(4)}) rotate(${card.r.toFixed(3)}deg) skewY(${cardSkew.toFixed(3)}deg)`;
+      nextTransition = "";
     }
-    el.style.zIndex = String(layerOf(card));
+
+    if (cache.transform !== nextTransform) {
+      cache.transform = nextTransform;
+      el.style.transform = nextTransform;
+    }
+    if (cache.transition !== nextTransition) {
+      cache.transition = nextTransition;
+      el.style.transition = nextTransition;
+    }
+
+    const nextZ = String(layerOf(card));
+    if (cache.zIndex !== nextZ) {
+      cache.zIndex = nextZ;
+      el.style.zIndex = nextZ;
+    }
+
     const fade = clamp(s.visible - card.p, 0, 1);
-    el.style.opacity = fade < 1 ? fade.toFixed(3) : "";
-    el.style.visibility = fade <= 0.001 ? "hidden" : "";
-    if (shade) {
-      shade.style.opacity = (s.dim * 0.58 * depthRatio).toFixed(3);
+    const nextOpacity = fade < 1 ? fade.toFixed(3) : "";
+    if (cache.opacity !== nextOpacity) {
+      cache.opacity = nextOpacity;
+      el.style.opacity = nextOpacity;
     }
-    el.style.cursor =
+
+    const nextVisibility = fade <= 0.001 ? "hidden" : "";
+    if (cache.visibility !== nextVisibility) {
+      cache.visibility = nextVisibility;
+      el.style.visibility = nextVisibility;
+    }
+
+    if (shade) {
+      const nextShade = (s.dim * 0.58 * depthRatio).toFixed(3);
+      if (cache.shadeOpacity !== nextShade) {
+        cache.shadeOpacity = nextShade;
+        shade.style.opacity = nextShade;
+      }
+    }
+
+    const nextCursor =
       card.phase === "drag"
         ? "grabbing"
         : card.pos > 0
@@ -400,12 +450,34 @@ export function createFolderSwapEngine({
           : s.draggable
             ? "grab"
             : "";
-    if (card.pos === 0) el.setAttribute("data-front", "");
-    else el.removeAttribute("data-front");
+    if (cache.cursor !== nextCursor) {
+      cache.cursor = nextCursor;
+      el.style.cursor = nextCursor;
+    }
+
+    const isFront = card.pos === 0;
+    if (cache.isFront !== isFront) {
+      cache.isFront = isFront;
+      if (isFront) el.setAttribute("data-front", "");
+      else el.removeAttribute("data-front");
+    }
   };
 
   const writeStage = (s: Settings) => {
-    stage.style.perspectiveOrigin = `${s.bounds.originX.toFixed(2)}px ${s.bounds.originY.toFixed(2)}px`;
+    const nextOrigin = `${s.bounds.originX.toFixed(2)}px ${s.bounds.originY.toFixed(2)}px`;
+    if (state.lastStageOrigin !== nextOrigin) {
+      state.lastStageOrigin = nextOrigin;
+      stage.style.perspectiveOrigin = nextOrigin;
+    }
+  };
+
+  const setActiveWillChange = (active: boolean) => {
+    const val = active ? "transform" : "";
+    for (const card of deck) {
+      if (card.el && card.el.style.willChange !== val) {
+        card.el.style.willChange = val;
+      }
+    }
   };
 
   const frame = (time: number) => {
@@ -421,23 +493,24 @@ export function createFolderSwapEngine({
     let busy = false;
 
     const spreadTarget = state.hovered && !reduce ? s.hoverSpread : 0;
-    [state.spread, state.spreadV] = integrateScalar(
-      state.spread,
-      state.spreadV,
-      spreadTarget,
-      TAU * 1.4,
-      0.9,
-      dt,
-    );
     if (
       Math.abs(state.spread - spreadTarget) > 0.001 ||
       Math.abs(state.spreadV) > 0.001
     ) {
+      [state.spread, state.spreadV] = integrateScalar(
+        state.spread,
+        state.spreadV,
+        spreadTarget,
+        TAU * 1.4,
+        0.9,
+        dt,
+      );
       busy = true;
     } else {
       state.spread = spreadTarget;
       state.spreadV = 0;
     }
+
     writeStage(s);
 
     for (const card of deck) {
@@ -502,6 +575,7 @@ export function createFolderSwapEngine({
       state.raf = requestAnimationFrame(frame);
     } else {
       state.last = 0;
+      setActiveWillChange(false);
       for (const card of deck) {
         if (card.top && card.phase === "rest") card.top = 0;
       }
@@ -509,7 +583,10 @@ export function createFolderSwapEngine({
   };
 
   const wake = () => {
-    if (!state.raf) state.raf = requestAnimationFrame(frame);
+    if (!state.raf) {
+      setActiveWillChange(true);
+      state.raf = requestAnimationFrame(frame);
+    }
   };
 
   const paused = () => {
@@ -526,8 +603,10 @@ export function createFolderSwapEngine({
   };
 
   const schedule = () => {
-    window.clearTimeout(state.timer);
-    state.timer = 0;
+    if (state.timer) {
+      window.clearTimeout(state.timer);
+      state.timer = 0;
+    }
     if (paused()) return;
     state.timer = window.setTimeout(
       () => {
@@ -612,12 +691,23 @@ export function createFolderSwapEngine({
     if (pos > 0) goToPosition(pos);
   };
 
-  const fit = () => {
+  const applyScale = (widthPx: number) => {
     const s = settingsRef.current;
-    const w = root.clientWidth;
-    const scale = w > 0 ? Math.min(1, w / s.bounds.width) : 1;
-    state.scale = scale > 0 ? scale : 1;
-    stage.style.transform = `translate(-50%, -50%) scale(${state.scale.toFixed(4)})`;
+    const rawScale = widthPx > 0 ? Math.min(1, widthPx / s.bounds.width) : 1;
+    const nextScale = rawScale > 0 ? rawScale : 1;
+    if (
+      Math.abs(nextScale - state.scale) < 0.0002 &&
+      s.bounds.width === state.lastBoundsWidth
+    ) {
+      return;
+    }
+    state.scale = nextScale;
+    state.lastBoundsWidth = s.bounds.width;
+    stage.style.transform = `translate(-50%, -50%) scale(${nextScale.toFixed(4)})`;
+  };
+
+  const fit = () => {
+    applyScale(root.clientWidth);
   };
 
   const onMove = (event: PointerEvent) => {
@@ -625,14 +715,18 @@ export function createFolderSwapEngine({
     if (event.pointerType !== "touch") {
       const wasHovered = state.hovered;
       state.hovered = true;
-      const overCard = Boolean(
-        (event.target as Element | null)?.closest?.("[data-swap-index]"),
-      );
-      if (overCard !== state.overCard) {
-        state.overCard = overCard;
-        schedule();
+      if (s.autoplay && s.pauseOnHover) {
+        const overCard = Boolean(
+          (event.target as Element | null)?.closest?.("[data-swap-index]"),
+        );
+        if (overCard !== state.overCard) {
+          state.overCard = overCard;
+          schedule();
+        }
       }
-      if (!wasHovered) wake();
+      if (!wasHovered && s.hoverSpread > 0) {
+        wake();
+      }
     }
 
     const drag = state.drag;
@@ -641,8 +735,9 @@ export function createFolderSwapEngine({
       state.drag = null;
       return;
     }
-    const dx = (event.clientX - drag.startX) / state.scale;
-    const dy = (event.clientY - drag.startY) / state.scale;
+    const scaleFactor = state.scale > 0 ? state.scale : 1;
+    const dx = (event.clientX - drag.startX) / scaleFactor;
+    const dy = (event.clientY - drag.startY) / scaleFactor;
     if (!drag.active) {
       if (Math.hypot(dx, dy) < 6) return;
       drag.active = true;
@@ -678,12 +773,13 @@ export function createFolderSwapEngine({
   const onLeave = (event: PointerEvent) => {
     if (event.pointerType === "touch") return;
     if (state.drag?.active) return;
+    const s = settingsRef.current;
     state.hovered = false;
     state.overCard = false;
-    state.tx = 0;
-    state.ty = 0;
-    schedule();
-    wake();
+    if (s.autoplay) schedule();
+    if (s.hoverSpread > 0 || Math.abs(state.spread) > 0.001) {
+      wake();
+    }
   };
 
   const onDown = (event: PointerEvent) => {
@@ -691,7 +787,6 @@ export function createFolderSwapEngine({
     state.dragged = false;
     if (!s.draggable || event.button > 0 || count < 2) return;
     const targetEl = event.target as Element | null;
-    // Never start a card-swap drag from a file card, "more" button, menu item, or deck control
     if (isInteractiveFolderTarget(targetEl)) return;
     const slotEl = targetEl?.closest?.("[data-swap-index]");
     if (!slotEl || !root.contains(slotEl)) return;
@@ -705,7 +800,7 @@ export function createFolderSwapEngine({
       active: false,
       samples: [],
     };
-    schedule();
+    if (s.autoplay) schedule();
   };
 
   const onUp = (event: PointerEvent) => {
@@ -713,7 +808,7 @@ export function createFolderSwapEngine({
     if (!drag || drag.id !== event.pointerId) return;
     state.drag = null;
     if (!drag.active) {
-      schedule();
+      if (settingsRef.current.autoplay) schedule();
       return;
     }
     state.suppressClickUntil = performance.now() + 320;
@@ -760,15 +855,12 @@ export function createFolderSwapEngine({
       card.v.x = velocity.x;
       card.v.y = velocity.y;
       wake();
-      schedule();
+      if (s.autoplay) schedule();
     }
   };
 
   const onClickCapture = (event: MouseEvent) => {
-    if (
-      state.dragged ||
-      performance.now() < state.suppressClickUntil
-    ) {
+    if (state.dragged || performance.now() < state.suppressClickUntil) {
       state.dragged = false;
       event.preventDefault();
       event.stopPropagation();
@@ -782,7 +874,6 @@ export function createFolderSwapEngine({
     }
     const targetEl = event.target as Element | null;
     if (isInteractiveFolderTarget(targetEl)) return;
-    // Clicking .gf-hit on the front folder toggles open/close of its files; do not swap.
     if (targetEl?.closest?.(".gf-hit")) return;
 
     const slotEl = targetEl?.closest?.("[data-swap-index]");
@@ -800,21 +891,30 @@ export function createFolderSwapEngine({
     next: () => shift(1),
     prev: () => shift(-1),
     goToIndex,
+    syncSchedule: () => {
+      const s = settingsRef.current;
+      state.autoplay = s.autoplay;
+      state.delay = s.delay;
+      schedule();
+    },
     refresh: () => {
       const s = settingsRef.current;
       const reduce = checkReduced();
       deck.forEach((card) => {
-        card.el = slotRefs.current[card.index];
+        if (card.el !== slotRefs.current[card.index]) {
+          card.el = slotRefs.current[card.index];
+          card.cache = emptyDomCache();
+        }
         card.shade = shadeRefs.current[card.index];
         write(card, s, reduce);
       });
+      writeStage(s);
       if (s.autoplay !== state.autoplay || s.delay !== state.delay) {
         state.autoplay = s.autoplay;
         state.delay = s.delay;
         schedule();
       }
       fit();
-      wake();
     },
   };
 
@@ -825,18 +925,22 @@ export function createFolderSwapEngine({
   fit();
   writeStage(s0);
   deck.forEach((card) => write(card, s0, reduceInit));
-  wake();
 
-  const resizeObserver = new ResizeObserver(fit);
+  const resizeObserver = new ResizeObserver((entries) => {
+    const entry = entries[0];
+    const widthPx = entry?.contentRect ? entry.contentRect.width : root.clientWidth;
+    applyScale(widthPx);
+  });
   resizeObserver.observe(root);
+
   const intersectionObserver = new IntersectionObserver((entries) => {
     state.inView = entries[entries.length - 1]?.isIntersecting ?? true;
-    schedule();
+    if (settingsRef.current.autoplay) schedule();
   });
   intersectionObserver.observe(root);
 
-  root.addEventListener("pointermove", onMove);
-  root.addEventListener("pointerleave", onLeave);
+  root.addEventListener("pointermove", onMove, { passive: true });
+  root.addEventListener("pointerleave", onLeave, { passive: true });
   root.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
@@ -847,6 +951,7 @@ export function createFolderSwapEngine({
 
   const destroy = () => {
     cancelAnimationFrame(state.raf);
+    setActiveWillChange(false);
     window.clearTimeout(state.timer);
     state.queue.forEach(window.clearTimeout);
     resizeObserver.disconnect();

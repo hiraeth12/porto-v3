@@ -3,7 +3,7 @@
 import type { Variants } from "motion/react";
 import * as m from "motion/react-m";
 import { ArrowUpRight } from "lucide-react";
-import { SocialCloud } from "@/components/ui/footer-section-1-utils/social-cloud";
+import { SocialCloud } from "./social-cloud";
 
 const footerLinks = [
   { label: "About", href: "#about" },

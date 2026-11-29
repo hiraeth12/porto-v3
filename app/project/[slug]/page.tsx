@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import ProjectDetailView from "@/components/ui/project-detail/project-detail-view";
+import ProjectDetailView from "@/components/projects/project-detail-view";
 import { PROJECTS_DATA, getProjectBySlug } from "@/lib/projects-data";
 
 type ProjectPageProps = {

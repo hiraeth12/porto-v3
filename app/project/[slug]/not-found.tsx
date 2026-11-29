@@ -1,5 +1,5 @@
 import Link from "next/link";
-import "@/components/ui/project-detail/project-detail.css";
+import "@/components/projects/project-detail.css";
 
 export default function ProjectNotFound() {
   return (
