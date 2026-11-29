@@ -25,6 +25,7 @@ export default function RootLayout({
       lang="en"
       className={geistSans.variable}
       data-loading="true"
+      data-scroll-behavior="smooth"
     >
       <body data-loading="true">
         {children}
