@@ -180,8 +180,8 @@ export default function Timeline({
               <div className="relative z-10 size-[10px] shrink-0 rounded-full" style={activeStyle} />
               <div className="journey-track relative flex h-[2px] w-full items-center">
                 <div className="absolute inset-0 h-[2px] w-full rounded-full opacity-20" style={activeStyle} />
-                <div className="journey-line relative h-[2px] w-full origin-left rounded-full will-change-transform" style={activeStyle} />
-                <div className="journey-end-dot-pos absolute left-0 top-[-4px] z-10 -ml-[5px] size-[10px] will-change-transform">
+                <div className="journey-line relative h-[2px] w-full origin-left rounded-full" style={activeStyle} />
+                <div className="journey-end-dot-pos absolute left-0 top-[-4px] z-10 -ml-[5px] size-[10px]">
                   <div className="journey-end-dot size-full rounded-full" style={activeStyle} />
                 </div>
               </div>

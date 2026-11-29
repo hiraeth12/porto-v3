@@ -638,6 +638,16 @@ export function useTimelineMotion(params: {
         },
       });
 
+      const axisTargets = Array.from(
+        section.querySelectorAll<HTMLElement>(".journey-line, .journey-end-dot-pos"),
+      );
+      const setAxisWillChange = (active: boolean) => {
+        const value = active ? "transform" : "auto";
+        axisTargets.forEach((el) => {
+          el.style.willChange = value;
+        });
+      };
+
       const axisTrigger = {
         trigger: section,
         start: "top top",
@@ -654,7 +664,10 @@ export function useTimelineMotion(params: {
           scaleX: 1,
           ease: "none",
           force3D: true,
-          scrollTrigger: axisTrigger,
+          scrollTrigger: {
+            ...axisTrigger,
+            onToggle: (self) => setAxisWillChange(self.isActive),
+          },
         },
       );
 
@@ -670,6 +683,7 @@ export function useTimelineMotion(params: {
       );
 
       return () => {
+        setAxisWillChange(false);
         ScrollTrigger.removeEventListener("refreshInit", syncMetrics);
       };
     },

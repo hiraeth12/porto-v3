@@ -394,6 +394,66 @@ function useMatchMedia(query: string): boolean {
 }
 
 /**
+ * Attaches IntersectionObservers + resize listener to resolve the section currently under
+ * the activation line (ACTIVATION_RATIO of viewport height), returning a single cleanup disposer.
+ */
+function attachActiveSectionObserver(
+  targets: SectionTarget[],
+  onResolve: (next: SectionTarget) => void,
+): () => void {
+  const observed = targets
+    .map((target) => ({ target, el: document.getElementById(target.id) }))
+    .filter((entry): entry is { target: SectionTarget; el: HTMLElement } => entry.el !== null)
+
+  if (!observed.length) return () => {}
+
+  let timer = 0
+  const last = observed[observed.length - 1]
+
+  const resolve = (): SectionTarget => {
+    const viewportH = window.innerHeight
+    const line = viewportH * ACTIVATION_RATIO
+    // A short final section (e.g. footer) may never reach the line: at page bottom, it wins if visible.
+    const atBottom =
+      window.scrollY + viewportH >= document.documentElement.scrollHeight - BOTTOM_TOLERANCE
+    if (atBottom && last.el.getBoundingClientRect().top < viewportH) return last.target
+
+    let next = HOME_SECTION
+    for (const { target, el } of observed) {
+      if (el.getBoundingClientRect().top <= line) next = target
+    }
+    return next
+  }
+
+  const schedule = () => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      timer = 0
+      onResolve(resolve())
+    }, SECTION_SETTLE_MS)
+  }
+
+  const topPct = Math.round(ACTIVATION_RATIO * 100)
+  const observer = new IntersectionObserver(schedule, {
+    rootMargin: `-${topPct}% 0px -${99 - topPct}% 0px`,
+    threshold: 0,
+  })
+  // IntersectionObserver delivers an initial record per element, which also resolves the mount state.
+  observed.forEach(({ el }) => observer.observe(el))
+  // Visibility steps of the final section re-trigger the resolve near the page bottom.
+  const tailObserver = new IntersectionObserver(schedule, { threshold: TAIL_THRESHOLDS })
+  tailObserver.observe(last.el)
+  window.addEventListener("resize", schedule, { passive: true })
+
+  return () => {
+    observer.disconnect()
+    tailObserver.disconnect()
+    window.clearTimeout(timer)
+    window.removeEventListener("resize", schedule)
+  }
+}
+
+/**
  * Tracks the section currently under the activation line (ACTIVATION_RATIO of viewport height).
  * IntersectionObserver is the trigger: every crossing of the thin activation band schedules a
  * deterministic resolve — the last section (in DOM order) whose top has passed the line wins.
@@ -404,58 +464,9 @@ function useActiveSection(targetsKey: string): SectionTarget {
 
   React.useEffect(() => {
     const targets = JSON.parse(targetsKey) as SectionTarget[]
-    const observed = targets
-      .map((target) => ({ target, el: document.getElementById(target.id) }))
-      .filter((entry): entry is { target: SectionTarget; el: HTMLElement } => entry.el !== null)
-
-    if (!observed.length) return
-
-    let timer = 0
-
-    const last = observed[observed.length - 1]
-
-    const resolve = (): SectionTarget => {
-      const viewportH = window.innerHeight
-      const line = viewportH * ACTIVATION_RATIO
-      // A short final section (e.g. footer) may never reach the line: at page bottom, it wins if visible.
-      const atBottom =
-        window.scrollY + viewportH >= document.documentElement.scrollHeight - BOTTOM_TOLERANCE
-      if (atBottom && last.el.getBoundingClientRect().top < viewportH) return last.target
-
-      let next = HOME_SECTION
-      for (const { target, el } of observed) {
-        if (el.getBoundingClientRect().top <= line) next = target
-      }
-      return next
-    }
-
-    const schedule = () => {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => {
-        timer = 0
-        const next = resolve()
-        setActive((prev) => (prev.id === next.id ? prev : next))
-      }, SECTION_SETTLE_MS)
-    }
-
-    const topPct = Math.round(ACTIVATION_RATIO * 100)
-    const observer = new IntersectionObserver(schedule, {
-      rootMargin: `-${topPct}% 0px -${99 - topPct}% 0px`,
-      threshold: 0,
+    return attachActiveSectionObserver(targets, (next) => {
+      setActive((prev) => (prev.id === next.id ? prev : next))
     })
-    // IntersectionObserver delivers an initial record per element, which also resolves the mount state.
-    observed.forEach(({ el }) => observer.observe(el))
-    // Visibility steps of the final section re-trigger the resolve near the page bottom.
-    const tailObserver = new IntersectionObserver(schedule, { threshold: TAIL_THRESHOLDS })
-    tailObserver.observe(last.el)
-    window.addEventListener("resize", schedule, { passive: true })
-
-    return () => {
-      observer.disconnect()
-      tailObserver.disconnect()
-      window.clearTimeout(timer)
-      window.removeEventListener("resize", schedule)
-    }
   }, [targetsKey])
 
   return active
@@ -1166,8 +1177,131 @@ function NavbarHamburgerButton({
   )
 }
 
+interface NavbarIslandProps {
+  brand: string
+  effectiveCollapsed: boolean
+  islandMode: boolean
+  showIslandSurface: boolean
+  activeSection: SectionTarget
+  themeToggle: boolean
+  mode: "light" | "dark"
+  onToggleTheme: () => void
+  menuOpen: boolean
+  onToggleMenu: () => void
+  hamburgerBtnRef: React.RefObject<HTMLButtonElement | null>
+  onIslandClickCapture: (e: React.MouseEvent<HTMLDivElement>) => void
+  onBrandToggle: () => void
+}
+
+function NavbarIsland({
+  brand,
+  effectiveCollapsed,
+  islandMode,
+  showIslandSurface,
+  activeSection,
+  themeToggle,
+  mode,
+  onToggleTheme,
+  menuOpen,
+  onToggleMenu,
+  hamburgerBtnRef,
+  onIslandClickCapture,
+  onBrandToggle,
+}: NavbarIslandProps) {
+  const showThemeAction = themeToggle && !effectiveCollapsed
+
+  return (
+    <LayoutGroup id="sh-navbar-island">
+      <m.div
+        layout
+        className="sh-island"
+        initial={false}
+        transition={islandSpring}
+        onClickCapture={onIslandClickCapture}
+      >
+        <m.span
+          layout
+          aria-hidden="true"
+          className="sh-island-surface"
+          initial={false}
+          animate={{
+            opacity: showIslandSurface ? 1 : 0,
+            scale: showIslandSurface ? 1 : 0.97,
+            borderRadius: effectiveCollapsed ? 16 : 18,
+          }}
+          style={{ borderRadius: 16 }}
+          transition={islandSpring}
+        />
+
+        <NavbarBrand
+          collapsed={effectiveCollapsed}
+          islandMode={islandMode}
+          brand={brand}
+          section={activeSection}
+          onToggle={onBrandToggle}
+        />
+
+        <m.div layout="position" className="sh-actions" transition={islandSpring}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {showThemeAction ? (
+              <m.div
+                key="theme-toggle"
+                layout="position"
+                className="sh-action-item"
+                initial={{ opacity: 0, scale: 0.78 }}
+                animate={{ opacity: 1, scale: 1, transition: itemEnterTransition }}
+                exit={{ opacity: 0, scale: 0.78, transition: itemExitTransition }}
+              >
+                <NavbarThemeButton mode={mode} onToggleTheme={onToggleTheme} />
+              </m.div>
+            ) : null}
+          </AnimatePresence>
+
+          <m.div layout="position" className="sh-action-item" transition={islandSpring}>
+            <NavbarHamburgerButton
+              open={menuOpen}
+              onToggle={onToggleMenu}
+              buttonRef={hamburgerBtnRef}
+            />
+          </m.div>
+        </m.div>
+      </m.div>
+    </LayoutGroup>
+  )
+}
+
+function resolveNavbarView(params: {
+  fixedNav: boolean
+  style: React.CSSProperties | undefined
+  fg: string
+  panelCoversToggle: boolean
+  collapsed: boolean
+  islandMode: boolean
+  menuOpen: boolean
+  menuVisible: boolean
+}) {
+  const panelBlockingToggle = params.menuOpen && params.panelCoversToggle
+  const effectiveCollapsed = params.collapsed && !panelBlockingToggle
+  const showIslandSurface = params.islandMode && !panelBlockingToggle
+
+  return {
+    effectiveCollapsed,
+    showIslandSurface,
+    navStyle: params.fixedNav ? params.style : undefined,
+    openMenuButtonColor: params.panelCoversToggle ? "#111110" : params.fg,
+    dataFixed: params.fixedNav ? "true" : undefined,
+    dataIsland: effectiveCollapsed ? "collapsed" : "expanded",
+    dataIslandMode: params.islandMode ? "true" : undefined,
+    dataMenuOpen: params.menuOpen ? "true" : undefined,
+    dataMenuVisible: params.menuVisible ? "true" : undefined,
+  } as const
+}
+
 const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
-  {
+  props,
+  forwardedRef,
+) {
+  const {
     brand = "Sahrul",
     navLinks = EMPTY_NAV_LINKS,
     navCta,
@@ -1177,9 +1311,8 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
     fg,
     fixedNav = false,
     style,
-  },
-  forwardedRef,
-) {
+  } = props
+
   const localNavRef = React.useRef<HTMLElement | null>(null)
   const hamburgerBtnRef = React.useRef<HTMLButtonElement | null>(null)
   const setNavRef = React.useCallback(
@@ -1190,7 +1323,6 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
   // The menu panel goes full-width (and covers the toggle) at <=1024px, matching the CSS breakpoint
   const panelCoversToggle = useMatchMedia("(max-width: 1024px)")
   const island = useNavbarIslandController(fixedNav, localNavRef)
-  const effectiveCollapsed = island.collapsed && !(island.menuOpen && panelCoversToggle)
 
   const uniqueEntries = React.useMemo(
     () => buildUniqueNavbarEntries(navLinks, navCta),
@@ -1204,78 +1336,45 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
   const sectionTargetsKey = JSON.stringify(buildSectionTargets(navLinks, navCta))
   const activeSection = useActiveSection(sectionTargetsKey)
 
-  const showIslandSurface =
-    island.islandMode && !(island.menuOpen && panelCoversToggle)
+  const view = resolveNavbarView({
+    fixedNav,
+    style,
+    fg,
+    panelCoversToggle,
+    collapsed: island.collapsed,
+    islandMode: island.islandMode,
+    menuOpen: island.menuOpen,
+    menuVisible: island.menuVisible,
+  })
 
   return (
     <nav
       ref={setNavRef}
       className="sh-nav navbar"
-      data-fixed={fixedNav ? "true" : undefined}
-      data-island={effectiveCollapsed ? "collapsed" : "expanded"}
-      data-island-mode={island.islandMode ? "true" : undefined}
-      data-menu-open={island.menuOpen ? "true" : undefined}
-      data-menu-visible={island.menuVisible ? "true" : undefined}
+      data-fixed={view.dataFixed}
+      data-island={view.dataIsland}
+      data-island-mode={view.dataIslandMode}
+      data-menu-open={view.dataMenuOpen}
+      data-menu-visible={view.dataMenuVisible}
       data-section={activeSection.id}
-      style={fixedNav ? style : undefined}
+      style={view.navStyle}
       aria-label="Primary"
     >
-      <LayoutGroup id="sh-navbar-island">
-        <m.div
-          layout
-          className="sh-island"
-          initial={false}
-          transition={islandSpring}
-          onClickCapture={island.handleIslandClickCapture}
-        >
-          <m.span
-            layout
-            aria-hidden="true"
-            className="sh-island-surface"
-            initial={false}
-            animate={{
-              opacity: showIslandSurface ? 1 : 0,
-              scale: showIslandSurface ? 1 : 0.97,
-              borderRadius: effectiveCollapsed ? 16 : 18,
-            }}
-            style={{ borderRadius: 16 }}
-            transition={islandSpring}
-          />
-
-          <NavbarBrand
-            collapsed={effectiveCollapsed}
-            islandMode={island.islandMode}
-            brand={brand}
-            section={activeSection}
-            onToggle={island.handleBrandToggle}
-          />
-
-          <m.div layout="position" className="sh-actions" transition={islandSpring}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {themeToggle && !effectiveCollapsed && (
-                <m.div
-                  key="theme-toggle"
-                  layout="position"
-                  className="sh-action-item"
-                  initial={{ opacity: 0, scale: 0.78 }}
-                  animate={{ opacity: 1, scale: 1, transition: itemEnterTransition }}
-                  exit={{ opacity: 0, scale: 0.78, transition: itemExitTransition }}
-                >
-                  <NavbarThemeButton mode={mode} onToggleTheme={onToggleTheme} />
-                </m.div>
-              )}
-            </AnimatePresence>
-
-            <m.div layout="position" className="sh-action-item" transition={islandSpring}>
-              <NavbarHamburgerButton
-                open={island.menuOpen}
-                onToggle={island.toggleMenu}
-                buttonRef={hamburgerBtnRef}
-              />
-            </m.div>
-          </m.div>
-        </m.div>
-      </LayoutGroup>
+      <NavbarIsland
+        brand={brand}
+        effectiveCollapsed={view.effectiveCollapsed}
+        islandMode={island.islandMode}
+        showIslandSurface={view.showIslandSurface}
+        activeSection={activeSection}
+        themeToggle={themeToggle}
+        mode={mode}
+        onToggleTheme={onToggleTheme}
+        menuOpen={island.menuOpen}
+        onToggleMenu={island.toggleMenu}
+        hamburgerBtnRef={hamburgerBtnRef}
+        onIslandClickCapture={island.handleIslandClickCapture}
+        onBrandToggle={island.handleBrandToggle}
+      />
 
       <div className="sh-menu-drawer">
         <StaggeredMenu
@@ -1292,7 +1391,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
           isFixed={false}
           colors={ISLAND_MENU_COLORS}
           menuButtonColor={fg}
-          openMenuButtonColor={panelCoversToggle ? "#111110" : fg}
+          openMenuButtonColor={view.openMenuButtonColor}
           accentColor="#5227FF"
           className="sh-menu"
           position="left"

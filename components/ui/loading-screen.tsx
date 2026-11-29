@@ -155,6 +155,87 @@ function lockPageScroll(): () => void {
   };
 }
 
+interface WingMotionSpec {
+  pulseAnimate: typeof PULSE_STATIC | typeof LEFT_PULSE_ACTIVE | typeof RIGHT_PULSE_ACTIVE;
+  pulseTransition: typeof ZERO_TRANSITION | typeof LEFT_PULSE_TRANSITION | typeof RIGHT_PULSE_TRANSITION;
+  pathAnimate: typeof PATH_ZERO | typeof PATH_REDUCED | typeof PATH_ACTIVE;
+  pathTransition:
+    | typeof ZERO_TRANSITION
+    | typeof REDUCED_TRANSITION
+    | typeof LEFT_WING_TRANSITION
+    | typeof RIGHT_WING_TRANSITION;
+}
+
+function getBrandLogoMotion(introStarted: boolean, reduceMotion: boolean) {
+  const runLoop = introStarted && !reduceMotion;
+  const pathAnimate = !introStarted
+    ? PATH_ZERO
+    : reduceMotion
+      ? PATH_REDUCED
+      : PATH_ACTIVE;
+
+  const leftWing: WingMotionSpec = {
+    pulseAnimate: runLoop ? LEFT_PULSE_ACTIVE : PULSE_STATIC,
+    pulseTransition: runLoop ? LEFT_PULSE_TRANSITION : ZERO_TRANSITION,
+    pathAnimate,
+    pathTransition: !introStarted
+      ? ZERO_TRANSITION
+      : reduceMotion
+        ? REDUCED_TRANSITION
+        : LEFT_WING_TRANSITION,
+  };
+
+  const rightWing: WingMotionSpec = {
+    pulseAnimate: runLoop ? RIGHT_PULSE_ACTIVE : PULSE_STATIC,
+    pulseTransition: runLoop ? RIGHT_PULSE_TRANSITION : ZERO_TRANSITION,
+    pathAnimate,
+    pathTransition: !introStarted
+      ? ZERO_TRANSITION
+      : reduceMotion
+        ? REDUCED_TRANSITION
+        : RIGHT_WING_TRANSITION,
+  };
+
+  return {
+    containerAnimate: !introStarted
+      ? BRAND_HIDDEN
+      : reduceMotion
+        ? BRAND_VISIBLE_REDUCED
+        : BRAND_VISIBLE_MOTION,
+    containerExit: {
+      opacity: 0,
+      scale: reduceMotion ? 1 : 0.88,
+      transition: reduceMotion
+        ? { duration: 0.15 }
+        : { duration: 0.42, ease: EASE_OUT_EXPO },
+    },
+    breatheAnimate: runLoop ? BREATHE_ACTIVE : BREATHE_STATIC,
+    breatheTransition: runLoop ? BREATHE_TRANSITION : ZERO_TRANSITION,
+    leftWing,
+    rightWing,
+    sheenAnimate: runLoop ? SHEEN_ACTIVE : SHEEN_STATIC,
+    sheenTransition: runLoop ? SHEEN_TRANSITION : ZERO_TRANSITION,
+  };
+}
+
+function BrandWing({ path, spec }: { path: string; spec: WingMotionSpec }) {
+  return (
+    <m.g animate={spec.pulseAnimate} transition={spec.pulseTransition}>
+      <m.path
+        d={path}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={PATH_ZERO}
+        animate={spec.pathAnimate}
+        transition={spec.pathTransition}
+      />
+    </m.g>
+  );
+}
+
 const BrandLogoMotion = memo(function BrandLogoMotion({
   reduceMotion,
   introStarted,
@@ -165,32 +246,19 @@ const BrandLogoMotion = memo(function BrandLogoMotion({
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const clipId = `brand-clip-${rawId}`;
   const sheenId = `brand-sheen-${rawId}`;
-
-  const runLoop = introStarted && !reduceMotion;
+  const motionSpec = getBrandLogoMotion(introStarted, reduceMotion);
 
   return (
     <m.div
       className="loading-screen-brand"
       initial={BRAND_HIDDEN}
-      animate={
-        !introStarted
-          ? BRAND_HIDDEN
-          : reduceMotion
-            ? BRAND_VISIBLE_REDUCED
-            : BRAND_VISIBLE_MOTION
-      }
-      exit={{
-        opacity: 0,
-        scale: reduceMotion ? 1 : 0.88,
-        transition: reduceMotion
-          ? { duration: 0.15 }
-          : { duration: 0.42, ease: EASE_OUT_EXPO },
-      }}
+      animate={motionSpec.containerAnimate}
+      exit={motionSpec.containerExit}
     >
       <m.div
         style={{ width: "100%", height: "100%" }}
-        animate={runLoop ? BREATHE_ACTIVE : BREATHE_STATIC}
-        transition={runLoop ? BREATHE_TRANSITION : ZERO_TRANSITION}
+        animate={motionSpec.breatheAnimate}
+        transition={motionSpec.breatheTransition}
       >
         <svg
           className="loading-screen-svg"
@@ -213,69 +281,14 @@ const BrandLogoMotion = memo(function BrandLogoMotion({
             </linearGradient>
           </defs>
 
-          <m.g
-            animate={runLoop ? LEFT_PULSE_ACTIVE : PULSE_STATIC}
-            transition={runLoop ? LEFT_PULSE_TRANSITION : ZERO_TRANSITION}
-          >
-            <m.path
-              d={LEFT_WING_PATH}
-              fill="currentColor"
-              stroke="currentColor"
-              strokeWidth={4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={PATH_ZERO}
-              animate={
-                !introStarted
-                  ? PATH_ZERO
-                  : reduceMotion
-                    ? PATH_REDUCED
-                    : PATH_ACTIVE
-              }
-              transition={
-                !introStarted
-                  ? ZERO_TRANSITION
-                  : reduceMotion
-                    ? REDUCED_TRANSITION
-                    : LEFT_WING_TRANSITION
-              }
-            />
-          </m.g>
-
-          <m.g
-            animate={runLoop ? RIGHT_PULSE_ACTIVE : PULSE_STATIC}
-            transition={runLoop ? RIGHT_PULSE_TRANSITION : ZERO_TRANSITION}
-          >
-            <m.path
-              d={RIGHT_WING_PATH}
-              fill="currentColor"
-              stroke="currentColor"
-              strokeWidth={4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={PATH_ZERO}
-              animate={
-                !introStarted
-                  ? PATH_ZERO
-                  : reduceMotion
-                    ? PATH_REDUCED
-                    : PATH_ACTIVE
-              }
-              transition={
-                !introStarted
-                  ? ZERO_TRANSITION
-                  : reduceMotion
-                    ? REDUCED_TRANSITION
-                    : RIGHT_WING_TRANSITION
-              }
-            />
-          </m.g>
+          <BrandWing path={LEFT_WING_PATH} spec={motionSpec.leftWing} />
+          <BrandWing path={RIGHT_WING_PATH} spec={motionSpec.rightWing} />
 
           <g clipPath={`url(#${clipId})`}>
             <m.g
               initial={SHEEN_STATIC}
-              animate={runLoop ? SHEEN_ACTIVE : SHEEN_STATIC}
-              transition={runLoop ? SHEEN_TRANSITION : ZERO_TRANSITION}
+              animate={motionSpec.sheenAnimate}
+              transition={motionSpec.sheenTransition}
             >
               <rect
                 x={0}

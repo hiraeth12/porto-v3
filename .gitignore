@@ -50,12 +50,17 @@ next-env.d.ts
 .codex/
 .copilot/
 .cursor/
-.github/
 .impeccable/
 .opencode/
 .taste-skill/
 .windsurf
 agent/
+.github/agents/
+.github/hooks/
+.github/prompts/
+.github/skills/
+.github/copilot-instructions.md
+test-results/
 
 results/
 analyze-trace.mjs
@@ -63,5 +68,6 @@ diff.mjs
 FINDINGS.md
 measure.mjs
 REPORT.md
+task.md
 
 scripts/
