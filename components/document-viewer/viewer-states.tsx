@@ -1,6 +1,7 @@
 "use client"
 
 import type { DocumentKind } from "@/lib/document-kind"
+import { getAssetDownloadUrl } from "@/lib/supabase-storage"
 
 export function ViewerLoadingState({
   kind,
@@ -64,7 +65,7 @@ export function ViewerErrorState({
         <p className="dv-error-desc">{message}</p>
         <div className="dv-error-actions">
           <a
-            href={src}
+            href={getAssetDownloadUrl(src, downloadName)}
             download={downloadName}
             className="dv-btn dv-btn--primary"
           >

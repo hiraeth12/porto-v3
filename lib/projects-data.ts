@@ -1,4 +1,8 @@
-import type { ArtPreset, FolderFile } from "@/components/folders/glass-folder-cards";
+import type {
+  ArtPreset,
+  FolderFile,
+} from "@/components/folders/glass-folder-cards";
+import { getPortfolioAssetUrl } from "@/lib/supabase-storage";
 
 export type ProjectFeature = {
   title: string;
@@ -49,7 +53,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "SeismoTrack Website",
     description:
       "SeismoTrack is a real-time GIS web application built with React and Vite that integrates Mapbox to provide accurate spatial visualization, distance calculations, and critical disaster monitoring data.",
-    thumbnail: "/project-images/seismotrack-web/seismo-web-1.png",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/seismotrack-web/seismo-web-1.png",
+      "/project-images/seismotrack-web/seismo-web-1.png",
+    ),
     art: "ember",
     category: "Web Application",
     date: "2025",
@@ -58,22 +65,34 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/SeismoTrack",
     images: [
       {
-        src: "/project-images/seismotrack-web/seismo-web-1.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-web/seismo-web-1.png",
+          "/project-images/seismotrack-web/seismo-web-1.png",
+        ),
         alt: "SeismoTrack interactive tectonic fault line map and real-time magnitude telemetry landing page",
         caption: "Interactive Landing Page",
       },
       {
-        src: "/project-images/seismotrack-web/seismo-web-2.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-web/seismo-web-2.png",
+          "/project-images/seismotrack-web/seismo-web-2.png",
+        ),
         alt: "Seismotrack real-time earthquake monitoring dashboard with epicenter markers and magnitude indicators",
         caption: "Informative Dashboard with Epicenter Markers",
       },
       {
-        src: "/project-images/seismotrack-web/seismo-web-3.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-web/seismo-web-3.png",
+          "/project-images/seismotrack-web/seismo-web-3.png",
+        ),
         alt: "Earthquake simulation and visualization with magnitude, depth, and epicenter location information",
         caption: "Earthquake Warning Simulation & Visualization",
       },
       {
-        src: "/project-images/seismotrack-web/seismo-web-4.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-web/seismo-web-4.png",
+          "/project-images/seismotrack-web/seismo-web-4.png",
+        ),
         alt: "Tsunami simulation and visualization with wave propagation and potential coastal inundation",
         caption: "Tsunami Warning Simulation & Visualization",
       },
@@ -108,7 +127,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "Tani Maju",
     description:
       "TaniMaju is a web platform built with React and Vite that empowers the Sukamaju community in Bandung to efficiently manage, transparently report, and showcase their agricultural harvests to prospective buyers.",
-    thumbnail: "/project-images/tani-maju/tani-maju-1.png",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/tani-maju/tani-maju-1.png",
+      "/project-images/tani-maju/tani-maju-1.png",
+    ),
     art: "ember",
     category: "Web Application",
     date: "2025",
@@ -117,22 +139,34 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/website-tanimaju",
     images: [
       {
-        src: "/project-images/tani-maju/tani-maju-1.png",
+        src: getPortfolioAssetUrl(
+          "projects/tani-maju/tani-maju-1.png",
+          "/project-images/tani-maju/tani-maju-1.png",
+        ),
         alt: "Tani Maju interactive agricultural Landing page",
         caption: "Tani Maju's Informative Landing Page",
       },
       {
-        src: "/project-images/tani-maju/tani-maju-2.png",
+        src: getPortfolioAssetUrl(
+          "projects/tani-maju/tani-maju-2.png",
+          "/project-images/tani-maju/tani-maju-2.png",
+        ),
         alt: "Tani Maju marketplace page with product listings, pricing, and availability information",
         caption: "Marketplace Product Listings with Pricing & Availability",
       },
       {
-        src: "/project-images/tani-maju/tani-maju-3.png",
+        src: getPortfolioAssetUrl(
+          "projects/tani-maju/tani-maju-3.png",
+          "/project-images/tani-maju/tani-maju-3.png",
+        ),
         alt: "Blog Page with articles, news, and updates related to agriculture and community initiatives",
         caption: "Blog Page with Agricultural and Community Updates",
       },
       {
-        src: "/project-images/tani-maju/tani-maju-4.png",
+        src: getPortfolioAssetUrl(
+          "projects/tani-maju/tani-maju-4.png",
+          "/project-images/tani-maju/tani-maju-4.png",
+        ),
         alt: "Dashboard page with user profile, harvest management, and reporting features for Sukamaju community",
         caption: "Dashboard with User Profile and Harvest Management",
       },
@@ -173,7 +207,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "SeismoTrack Mobile App",
     description:
       "SeismoTrack Mobile is a location-aware mobile application built with React Native and Firebase to provide earthquake and tsunami information across Indonesia using official BMKG data. The application combines GIS-based mapping, location-aware notifications, and cloud-based data processing to improve the relevance of disaster alerts.",
-    thumbnail: "/project-images/seismotrack-mobile/seismotrack-mobile-1.png",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/seismotrack-mobile/seismotrack-mobile-1.png",
+      "/project-images/seismotrack-mobile/seismotrack-mobile-1.png",
+    ),
     art: "ember",
     category: "Mobile Application",
     date: "2025 - 2026",
@@ -182,23 +219,35 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/ta-skripsi",
     images: [
       {
-        src: "/project-images/seismotrack-mobile/seismotrack-mobile-1.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-mobile/seismotrack-mobile-1.png",
+          "/project-images/seismotrack-mobile/seismotrack-mobile-1.png",
+        ),
         alt: "Interactive Landing page with hazard information and Detailed Information",
         caption: "SeismoTrack Mobile Landing Page with Hazard Information",
       },
       {
-        src: "/project-images/seismotrack-mobile/seismotrack-mobile-2.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-mobile/seismotrack-mobile-2.png",
+          "/project-images/seismotrack-mobile/seismotrack-mobile-2.png",
+        ),
         alt: "Alarm Warning when earthquake is detected nearby with magnitude, depth, and epicenter location information",
         caption:
           "Alarm Warning for Nearby Earthquake Detection with Magnitude & Epicenter Info",
       },
       {
-        src: "/project-images/seismotrack-mobile/seismotrack-mobile-3.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-mobile/seismotrack-mobile-3.png",
+          "/project-images/seismotrack-mobile/seismotrack-mobile-3.png",
+        ),
         alt: "Detailed Tsunami Map with wave propagation and potential coastal inundation",
         caption: "Detailed Tsunami Map",
       },
       {
-        src: "/project-images/seismotrack-mobile/seismotrack-mobile-4.png",
+        src: getPortfolioAssetUrl(
+          "projects/seismotrack-mobile/seismotrack-mobile-4.png",
+          "/project-images/seismotrack-mobile/seismotrack-mobile-4.png",
+        ),
         alt: "Detailed Information",
         caption: "Detailed Information on Earthquake and Tsunami Parameters",
       },
@@ -241,8 +290,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "Handwritten Digit Recognition",
     description:
       "This project is a neural network-based solution for recognizing handwritten digits using the MNIST dataset. The implementation leverages TensorFlow and Keras for building and training the model.",
-    thumbnail:
+    thumbnail: getPortfolioAssetUrl(
+      "projects/handwritten-digit-recognition/handwrotten-digit-recognition-1.png",
       "/project-images/handwritten-digit-recognition/handwrotten-digit-recognition-1.png",
+    ),
     category: "Machine Learning",
     date: "2025",
     folderId: "case-studies",
@@ -250,7 +301,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/handwrittenRecognition",
     images: [
       {
-        src: "/project-images/handwritten-digit-recognition/handwrotten-digit-recognition-1.png",
+        src: getPortfolioAssetUrl(
+          "projects/handwritten-digit-recognition/handwrotten-digit-recognition-1.png",
+          "/project-images/handwritten-digit-recognition/handwrotten-digit-recognition-1.png",
+        ),
         alt: "MNIST Dataset Handwritten Digit Recognition",
         caption: "MNIST Dataset Handwritten Digit Recognition",
       },
@@ -285,7 +339,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "Cat Breed Image Classification",
     description:
       "A deep learning project that classifies cat images into six different breeds using Convolutional Neural Networks (CNNs). The implementation explores and compares MobileNet and MobileNetV2 architectures using TensorFlow and Keras, with model evaluation and TensorFlow Lite export for lightweight inference.",
-    thumbnail: "/project-images/cat-breed-image-classification/cats.jpg",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/cat-breed-image-classification/cats.jpg",
+      "/project-images/cat-breed-image-classification/cats.jpg",
+    ),
     category: "Machine Learning",
     date: "2025",
     folderId: "case-studies",
@@ -293,7 +350,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/cat-img-classif",
     images: [
       {
-        src: "/project-images/cat-breed-image-classification/cats.jpg",
+        src: getPortfolioAssetUrl(
+          "projects/cat-breed-image-classification/cats.jpg",
+          "/project-images/cat-breed-image-classification/cats.jpg",
+        ),
         alt: "Cat Breed Image Classification Dashboard",
         caption: "Cat Breed Image Classification Results",
       },
@@ -335,63 +395,15 @@ export const PROJECTS_DATA: ProjectData[] = [
   },
 
   {
-    id: "goemotions-bert-multi-label",
-    slug: "goemotions-bert-multi-label",
-    name: "GoEmotions Multi-Label Classification with BERT",
-    description:
-      "Implementation of a deep learning model for multi-label emotion classification using the GoEmotions dataset, which covers 28 emotion categories[cite: 2]. This project fine-tunes the pre-trained bert-base-uncased model to detect multiple emotion probabilities simultaneously in a single text using the multi-hot encoding method[cite: 2].",
-    thumbnail: "/project-images/hugging-face/goemotions.jpg",
-    category: "Natural Language Processing",
-    date: "2026",
-    folderId: "case-studies",
-    liveDemo: "#",
-    github: "https://github.com/hiraeth12/finetuning-bert-goemotions",
-    images: [
-      {
-        src: "/project-images/hugging-face/goemotions.jpg",
-        alt: "GoEmotions Multi-Label Classification Dashboard",
-        caption: "Emotion Classification Prediction Results",
-      },
-    ],
-    technologies: [
-      "Python",
-      "PyTorch",
-      "HuggingFace Transformers",
-      "BERT",
-      "Scikit-learn",
-      "NumPy",
-    ],
-    features: [
-      {
-        title: "Multi-Label Emotion Classification (28 Categories)",
-        description:
-          "Capable of simultaneously predicting and classifying input text into 28 different emotion classes, such as admiration, amusement, anger, approval, and annoyance[cite: 2].",
-      },
-      {
-        title: "Preprocessing with Multi-Hot Encoding",
-        description:
-          "Processes the dataset through text tokenization and converts label arrays into a multi-hot encoding representation with a float32 data type to ensure compatibility with model computation[cite: 2].",
-      },
-      {
-        title: "BERT Fine-Tuning and Training Optimization",
-        description:
-          "Trains the bert-base-uncased model architecture for 5 epochs utilizing NVIDIA L4 GPU acceleration with mixed precision (FP16), 0.01 weight decay, and a cosine learning rate scheduler[cite: 2].",
-      },
-      {
-        title: "Evaluation Metrics and Custom Inference Pipeline",
-        description:
-          "Evaluates model accuracy using Macro F1 and Exact Match scores, and includes a predictive inference pipeline utilizing a sigmoid activation function with a class determination threshold of 0.3[cite: 2].",
-      },
-    ],
-  },
-
-  {
     id: "finetuning-phi2-text-summarization",
     slug: "finetuning-phi2-text-summarization",
     name: "Fine-tuning Phi-2 for Abstractive Text Summarization",
     description:
       "This project implements instruction-tuned fine-tuning on the Microsoft Phi-2 language model for abstractive text summarization tasks using the XSum dataset[cite: 4]. The project utilizes the QLoRA method for memory efficiency and trains the 2.7 billion parameter model on consumer GPUs[cite: 4].",
-    thumbnail: "/project-images/hugging-face/phi-2.png",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/hugging-face/phi-2.png",
+      "/project-images/hugging-face/phi-2.png",
+    ),
     category: "Natural Language Processing",
     date: "2026",
     folderId: "case-studies",
@@ -399,7 +411,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/finetuning-phi-2-text-summarization-",
     images: [
       {
-        src: "/project-images/hugging-face/phi-2.png",
+        src: getPortfolioAssetUrl(
+          "projects/hugging-face/phi-2.png",
+          "/project-images/hugging-face/phi-2.png",
+        ),
         alt: "Phi-2 Text Summarization Dashboard",
         caption: "Text Summarization Generation Results",
       },
@@ -440,7 +455,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     name: "Fine-tuning T5-base for Generative Question Answering",
     description:
       "A deep learning project implementing a generative question answering system by fine-tuning Google's T5-base model on the Stanford Question Answering Dataset (SQuAD)[cite: 5]. The project showcases a sequence-to-sequence approach for answer generation rather than extractive span selection[cite: 5].",
-    thumbnail: "/project-images/hugging-face/phi-2.png",
+    thumbnail: getPortfolioAssetUrl(
+      "projects/hugging-face/phi-2.png",
+      "/project-images/hugging-face/phi-2.png",
+    ),
     category: "Natural Language Processing",
     date: "2026",
     folderId: "case-studies",
@@ -448,7 +466,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     github: "https://github.com/hiraeth12/finetuning-t5-question-answering",
     images: [
       {
-        src: "/project-images/hugging-face/phi-2.png",
+        src: getPortfolioAssetUrl(
+          "projects/hugging-face/phi-2.png",
+          "/project-images/hugging-face/phi-2.png",
+        ),
         alt: "T5 Generative QA Dashboard",
         caption: "Generative Question Answering Results",
       },

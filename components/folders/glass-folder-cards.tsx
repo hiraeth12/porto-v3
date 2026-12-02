@@ -586,12 +586,14 @@ function GlassFolderSheetArtwork({
   file,
   density,
   isFrontFolder,
+  loadImages,
 }: {
   file: FolderFile
   density: number
   isFrontFolder: boolean
+  loadImages: boolean
 }) {
-  if (file.image) {
+  if (file.image && loadImages) {
     return (
       <Image
         className="gf-sheet-art"
@@ -640,6 +642,7 @@ const GlassFolderSheet = React.memo(function GlassFolderSheet({
   dropped,
   density,
   isFrontFolder,
+  loadImages,
   onClearDropped,
   onFileSelect,
 }: {
@@ -651,15 +654,21 @@ const GlassFolderSheet = React.memo(function GlassFolderSheet({
   dropped: number | null
   density: number
   isFrontFolder: boolean
+  loadImages: boolean
   onClearDropped: () => void
   onFileSelect?: GlassFolderProps["onFileSelect"]
 }) {
   const slot = fanSlot(visibleIndex, visibleCount)
   const jitter = rng(hashString(file.name) + fileId)
-  const picture = Boolean(file.art || file.image)
+  const picture = Boolean(file.art || (file.image && loadImages))
   const inner = (
     <>
-      <GlassFolderSheetArtwork file={file} density={density} isFrontFolder={isFrontFolder} />
+      <GlassFolderSheetArtwork
+        file={file}
+        density={density}
+        isFrontFolder={isFrontFolder}
+        loadImages={loadImages}
+      />
       <span className="gf-sheet-head">
         <span className="gf-sheet-name">{file.name}</span>
         {file.meta ? <span className="gf-sheet-meta">{file.meta}</span> : null}
@@ -844,6 +853,11 @@ function GlassFolderComponent({
   const [open, setOpen] = useControlledOpen(openProp, defaultOpen, onOpenChange)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const entered = useFolderEntrance(rootRef, appear, appearDelay)
+  const [sheetImagesActivated, setSheetImagesActivated] = React.useState(false)
+  if (!sheetImagesActivated && entered && (isInteractive || open)) {
+    setSheetImagesActivated(true)
+  }
+  const shouldLoadSheetImages = sheetImagesActivated
 
   const k = width / W
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
@@ -948,6 +962,7 @@ function GlassFolderComponent({
                 dropped={dropped}
                 density={density}
                 isFrontFolder={isInteractive}
+                loadImages={shouldLoadSheetImages}
                 onClearDropped={handleClearDropped}
                 onFileSelect={onFileSelect}
               />

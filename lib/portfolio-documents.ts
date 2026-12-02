@@ -15,6 +15,7 @@ import {
   projectToFolderFile,
   type ProjectData,
 } from "@/lib/projects-data";
+import { getPortfolioAssetUrl } from "@/lib/supabase-storage";
 
 export type FolderCategorySlug = "profile" | "case-studies" | "archive";
 export type ExplorerFilterSlug = "all" | FolderCategorySlug;
@@ -84,25 +85,37 @@ export const PORTFOLIO_FOLDERS: PortfolioFolderConfig[] = [
       {
         name: "Speaking Certificate",
         meta: "ECCT",
-        href: "/documents/ecct.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/academic/ecct.pdf",
+          "/documents/ecct.pdf",
+        ),
       },
       {
         name: "Language Certificate",
         meta: "EPrT",
         art: "dusk",
-        href: "/documents/eprt.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/academic/eprt.pdf",
+          "/documents/eprt.pdf",
+        ),
       },
       {
         name: "Academic Transcript",
         meta: "Transcript",
         art: "glacier",
-        href: "/documents/transkrip.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/academic/transkrip.pdf",
+          "/documents/transkrip.pdf",
+        ),
       },
       {
         name: "Curriculum Vitae",
         meta: "ATS",
         art: "verdant",
-        href: "/documents/cv.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/cv/cv.pdf",
+          "/documents/cv.pdf",
+        ),
       },
     ],
   },
@@ -128,61 +141,91 @@ export const PORTFOLIO_FOLDERS: PortfolioFolderConfig[] = [
         name: "Memulai Pemrograman dengan Java",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-1.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-1.pdf",
+          "/documents/certification/course-1.pdf",
+        ),
       },
       {
         name: "Memulai Pemrograman dengan C",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-2.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-2.pdf",
+          "/documents/certification/course-2.pdf",
+        ),
       },
       {
         name: "Spec-Driven Development dengan Kiro",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-7.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-7.pdf",
+          "/documents/certification/course-7.pdf",
+        ),
       },
       {
         name: "Fundamentals of Deep Learning",
         meta: "Workshop",
         art: "dusk",
-        href: "/documents/certification/course-3.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-3.pdf",
+          "/documents/certification/course-3.pdf",
+        ),
       },
       {
         name: "Basic Data",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-4.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-4.pdf",
+          "/documents/certification/course-4.pdf",
+        ),
       },
       {
         name: "Programming with Python 3.X",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-5.png",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-5.png",
+          "/documents/certification/course-5.png",
+        ),
       },
       {
         name: "Python Libraries for Data Science",
         meta: "E-Learning",
         art: "dusk",
-        href: "/documents/certification/course-6.png",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/course-6.png",
+          "/documents/certification/course-6.png",
+        ),
       },
       {
         name: "Laboratory Teaching Assistant Algorithms and Programming",
         meta: "Assistant",
         art: "aurora",
-        href: "/documents/certification/aslab-1.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/aslab-1.pdf",
+          "/documents/certification/aslab-1.pdf",
+        ),
       },
       {
         name: "Laboratory Teaching Assistant Data Structure and Algorithm",
         meta: "Assistant",
         art: "aurora",
-        href: "/documents/certification/aslab-2.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/aslab-2.pdf",
+          "/documents/certification/aslab-2.pdf",
+        ),
       },
       {
         name: "Laboratory Teaching Assistant Artificial Intelligence",
         meta: "Assistant",
         art: "aurora",
-        href: "/documents/certification/aslab-3.pdf",
+        href: getPortfolioAssetUrl(
+          "documents/certificates/aslab-3.pdf",
+          "/documents/certification/aslab-3.pdf",
+        ),
       },
     ],
   },

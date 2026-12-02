@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { DocumentTheme } from "@/hooks/use-document-theme";
 import type {
@@ -262,7 +263,16 @@ function GalleryThumbnails({
           onClick={() => onSelect(idx)}
           aria-label={`View screenshot ${idx + 1}: ${entry.img.alt}`}
         >
-          <img src={entry.img.src} alt="" draggable={false} />
+          <Image
+            src={entry.img.src}
+            alt=""
+            width={136}
+            height={88}
+            sizes="68px"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
         </button>
       ))}
     </div>
@@ -289,10 +299,13 @@ export function ProjectGalleryCard({
       <div className="pd-gallery-core">
         <div className="pd-gallery-stage">
           {activeImage ? (
-            <img
+            <Image
               src={activeImage.src}
               alt={activeImage.alt}
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
               className="pd-gallery-img"
+              decoding="async"
               draggable={false}
             />
           ) : (

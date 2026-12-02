@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type {
   KeyboardEvent as ReactKeyboardEvent,
@@ -409,9 +410,14 @@ function FinderFileRow({
             aria-hidden="true"
           >
             {isProject && item.thumbnail ? (
-              <img
+              <Image
                 src={item.thumbnail}
                 alt=""
+                width={60}
+                height={60}
+                sizes="30px"
+                loading="lazy"
+                decoding="async"
                 className="fx-file-thumb-img"
                 draggable={false}
               />

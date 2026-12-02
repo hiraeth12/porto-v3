@@ -1,6 +1,7 @@
 "use client"
 
 import type { DocumentKind } from "@/lib/document-kind"
+import { getAssetDownloadUrl } from "@/lib/supabase-storage"
 
 export type FitMode = "width" | "page"
 
@@ -252,7 +253,7 @@ export function ViewerHeaderToolbar({
 
         {/* Download Button (Desktop) */}
         <a
-          href={src}
+          href={getAssetDownloadUrl(src, downloadName)}
           download={downloadName}
           className="dv-btn dv-btn--primary dv-desktop-only"
           aria-label={`Download ${name}`}
@@ -354,7 +355,7 @@ export function ViewerMobileDock({
       <span className="dv-divider" aria-hidden="true" />
 
       <a
-        href={src}
+        href={getAssetDownloadUrl(src, downloadName)}
         download={downloadName}
         className="dv-btn dv-btn--icon dv-btn--primary"
         aria-label={`Download ${name}`}
